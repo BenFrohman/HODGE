@@ -3,6 +3,7 @@ Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Stanley Frohman
 -/
+
 import Hodge.ExplicitResidueCertificates
 import Mathlib
 
@@ -50,7 +51,7 @@ def closure (env : Environment) (roots : Array Name) : NameSet := Id.run do
     if seen.contains n then continue
     seen := seen.insert n
     if let some ci := env.find? n then
-      for m in ci.getUsedConstants do
+      for m in ci.getUsedConstantsAsSet.toList do
         if !seen.contains m then stack := stack.push m
   return seen
 
