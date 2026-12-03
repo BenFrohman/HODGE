@@ -16,6 +16,11 @@ No term is supplied for any of them.
 
 namespace Hodge
 
+variable {Z V N : Type*}
+    [AddCommGroup Z] [Module Rat Z]
+    [AddCommGroup V] [Module Rat V]
+    [AddCommGroup N] [Module Rat N]
+
 /-- The Hodge conjecture in codimension 2 for an unspecified fourfold datum.
 This is the open sentence. No instance exists. -/
 def open_geometric_fourfold (D : Datum Z V N) (h : D.codim = 2) : Prop :=

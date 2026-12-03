@@ -45,20 +45,20 @@ structure SexticFourfoldDatum (Z V N : Type*)
 
 namespace SexticFourfoldDatum
 
-def omega (S : SexticFourfoldDatum Z V N) : V := S.cl S.hSq
+def hyperplaneClass (S : SexticFourfoldDatum Z V N) : V := S.cl S.hSq
 
-theorem omega_ne_zero (S : SexticFourfoldDatum Z V N) : S.omega ≠ 0 := by
+theorem hyperplaneClass_ne_zero (S : SexticFourfoldDatum Z V N) : S.hyperplaneClass ≠ 0 := by
   intro h0
   have h := S.hSq_self_intersection
-  unfold omega at h0
+  unfold hyperplaneClass at h0
   rw [h0, map_zero, LinearMap.zero_apply] at h
   norm_num at h
 
 def ambientLine (S : SexticFourfoldDatum Z V N) : Submodule ℚ V :=
-  Submodule.span ℚ {S.omega}
+  Submodule.span ℚ {S.hyperplaneClass}
 
 def primSubmodule (S : SexticFourfoldDatum Z V N) : Submodule ℚ V where
-  carrier := {v : V | S.pairing S.omega v = 0}
+  carrier := {v : V | S.pairing S.hyperplaneClass v = 0}
   zero_mem' := by simp
   add_mem' {u v} hu hv := by simp [hu, hv]
   smul_mem' c {v} hv := by simp [hv]
@@ -85,39 +85,39 @@ theorem ambientLine_isCompl_primSubmodule (S : SexticFourfoldDatum Z V N) :
     rintro v ⟨hv_line, hv_prim⟩
     rw [Submodule.mem_span_singleton] at hv_line
     rcases hv_line with ⟨c, rfl⟩
-    have hp : S.pairing S.omega (c • S.omega) = 0 := hv_prim
+    have hp : S.pairing S.hyperplaneClass (c • S.hyperplaneClass) = 0 := hv_prim
     rw [map_smul, smul_eq_mul, S.hSq_self_intersection] at hp
     have hc : c = 0 := by linarith
     simp [hc]
   · rw [codisjoint_iff, eq_top_iff]
     intro v _
-    let c : ℚ := S.pairing S.omega v / 6
-    have hv_eq : v = c • S.omega + (v - c • S.omega) := by abel
+    let c : ℚ := S.pairing S.hyperplaneClass v / 6
+    have hv_eq : v = c • S.hyperplaneClass + (v - c • S.hyperplaneClass) := by abel
     rw [hv_eq]
     refine Submodule.add_mem_sup (Submodule.mem_span_singleton.mpr ⟨c, rfl⟩) ?_
-    show S.pairing S.omega (v - c • S.omega) = 0
+    show S.pairing S.hyperplaneClass (v - c • S.hyperplaneClass) = 0
     rw [map_sub, map_smul, smul_eq_mul, S.hSq_self_intersection]
     dsimp [c]
     ring
 
 theorem finrank_ambientLine (S : SexticFourfoldDatum Z V N) :
     Module.finrank ℚ S.ambientLine = 1 :=
-  finrank_span_singleton S.omega_ne_zero
+  finrank_span_singleton S.hyperplaneClass_ne_zero
 
 theorem algebraicClasses_eq_sup_prim (S : SexticFourfoldDatum Z V N) :
     S.algebraicClasses = S.ambientLine ⊔ (S.algebraicClasses ⊓ S.primSubmodule) := by
   apply le_antisymm
   · intro v hv
-    let c : ℚ := S.pairing S.omega v / 6
-    have hc_mem : c • S.omega ∈ S.ambientLine :=
+    let c : ℚ := S.pairing S.hyperplaneClass v / 6
+    have hc_mem : c • S.hyperplaneClass ∈ S.ambientLine :=
       Submodule.mem_span_singleton.mpr ⟨c, rfl⟩
-    have hp_mem : v - c • S.omega ∈ S.algebraicClasses ⊓ S.primSubmodule := by
+    have hp_mem : v - c • S.hyperplaneClass ∈ S.algebraicClasses ⊓ S.primSubmodule := by
       refine ⟨Submodule.sub_mem _ hv (S.ambientLine_le_algebraicClasses hc_mem), ?_⟩
-      show S.pairing S.omega (v - c • S.omega) = 0
+      show S.pairing S.hyperplaneClass (v - c • S.hyperplaneClass) = 0
       rw [map_sub, map_smul, smul_eq_mul, S.hSq_self_intersection]
       dsimp [c]
       ring
-    have hv_eq : v = c • S.omega + (v - c • S.omega) := by abel
+    have hv_eq : v = c • S.hyperplaneClass + (v - c • S.hyperplaneClass) := by abel
     rw [hv_eq]
     exact Submodule.add_mem_sup hc_mem hp_mem
   · exact sup_le S.ambientLine_le_algebraicClasses inf_le_left
