@@ -4,10 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Stanley Frohman
 -/
 
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.RankNullity
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 import Hodge.Basic
 import Hodge.Fourfold
 
@@ -38,40 +40,64 @@ structure SexticFourfoldDatum (Z V N : Type*)
     [AddCommGroup V] [Module ℚ V]
     [AddCommGroup N] [Module ℚ N]
     extends Datum Z V N where
-  pairing : V →ₑ[ℚ] V →ₑ[ℚ] ℚ
+  pairing : V →ₗ[ℚ] V →ₗ[ℚ] ℚ
   pairing_symm : ∀ u v, pairing u v = pairing v u
   hSq : Z
   hSq_self_intersection : pairing (cl hSq) (cl hSq) = 6
 
 namespace SexticFourfoldDatum
 
+/-- The hyperplane square class `ω = cl(h²)`. -/
 def hyperplaneClass (S : SexticFourfoldDatum Z V N) : V := S.cl S.hSq
+
+theorem pairing_hyperplaneClass (S : SexticFourfoldDatum Z V N) :
+    S.pairing S.hyperplaneClass S.hyperplaneClass = 6 :=
+  S.hSq_self_intersection
 
 theorem hyperplaneClass_ne_zero (S : SexticFourfoldDatum Z V N) : S.hyperplaneClass ≠ 0 := by
   intro h0
-  have h := S.hSq_self_intersection
-  unfold hyperplaneClass at h0
-  rw [h0, map_zero, LinearMap.zero_apply] at h
-  norm_num at h
+  have h := S.pairing_hyperplaneClass
+  rw [h0] at h
+  simp at h
 
 def ambientLine (S : SexticFourfoldDatum Z V N) : Submodule ℚ V :=
   Submodule.span ℚ {S.hyperplaneClass}
 
 def primSubmodule (S : SexticFourfoldDatum Z V N) : Submodule ℚ V where
   carrier := {v : V | S.pairing S.hyperplaneClass v = 0}
-  zero_mem' := by simp
-  add_mem' {u v} hu hv := by simp [hu, hv]
-  smul_mem' c {v} hv := by simp [hv]
+  zero_mem' := by
+    show S.pairing S.hyperplaneClass 0 = 0
+    exact map_zero _
+  add_mem' {u v} hu hv := by
+    have hu' : S.pairing S.hyperplaneClass u = 0 := hu
+    have hv' : S.pairing S.hyperplaneClass v = 0 := hv
+    show S.pairing S.hyperplaneClass (u + v) = 0
+    rw [map_add, hu', hv', add_zero]
+  smul_mem' c {v} hv := by
+    have hv' : S.pairing S.hyperplaneClass v = 0 := hv
+    show S.pairing S.hyperplaneClass (c • v) = 0
+    rw [map_smul, hv', smul_zero]
+
+/-- Subtracting the `ω`-component leaves a primitive class. -/
+theorem sub_component_mem_prim (S : SexticFourfoldDatum Z V N) (v : V) :
+    v - (S.pairing S.hyperplaneClass v / 6) • S.hyperplaneClass ∈ S.primSubmodule := by
+  show S.pairing S.hyperplaneClass
+    (v - (S.pairing S.hyperplaneClass v / 6) • S.hyperplaneClass) = 0
+  rw [map_sub, map_smul, smul_eq_mul, S.pairing_hyperplaneClass]
+  ring
+
+theorem component_mem_ambientLine (S : SexticFourfoldDatum Z V N) (v : V) :
+    (S.pairing S.hyperplaneClass v / 6) • S.hyperplaneClass ∈ S.ambientLine :=
+  Submodule.mem_span_singleton.mpr ⟨_, rfl⟩
 
 theorem ambientLine_le_algebraicClasses (S : SexticFourfoldDatum Z V N) :
     S.ambientLine ≤ S.algebraicClasses := by
-  rw [Submodule.span_singleton_le_iff_mem]
-  exact ⟨S.hSq, rfl⟩
+  rw [ambientLine, Submodule.span_singleton_le_iff_mem]
+  exact LinearMap.mem_range.mpr ⟨S.hSq, rfl⟩
 
 theorem algebraicClasses_le_hodgeClasses (S : SexticFourfoldDatum Z V N) :
-    S.algebraicClasses ≤ S.hodgeClasses := by
-  rintro v ⟨z, rfl⟩
-  exact S.cl_isHodge z
+    S.algebraicClasses ≤ S.hodgeClasses :=
+  S.toDatum.algebraicClasses_le_hodgeClasses
 
 theorem ambientLine_le_hodgeClasses (S : SexticFourfoldDatum Z V N) :
     S.ambientLine ≤ S.hodgeClasses :=
@@ -83,22 +109,17 @@ theorem ambientLine_isCompl_primSubmodule (S : SexticFourfoldDatum Z V N) :
   constructor
   · rw [disjoint_iff, eq_bot_iff]
     rintro v ⟨hv_line, hv_prim⟩
-    rw [Submodule.mem_span_singleton] at hv_line
-    rcases hv_line with ⟨c, rfl⟩
+    rcases Submodule.mem_span_singleton.mp hv_line with ⟨c, rfl⟩
     have hp : S.pairing S.hyperplaneClass (c • S.hyperplaneClass) = 0 := hv_prim
-    rw [map_smul, smul_eq_mul, S.hSq_self_intersection] at hp
+    rw [map_smul, smul_eq_mul, S.pairing_hyperplaneClass] at hp
     have hc : c = 0 := by linarith
-    simp [hc]
+    rw [hc, zero_smul]
+    exact Submodule.zero_mem _
   · rw [codisjoint_iff, eq_top_iff]
     intro v _
-    let c : ℚ := S.pairing S.hyperplaneClass v / 6
-    have hv_eq : v = c • S.hyperplaneClass + (v - c • S.hyperplaneClass) := by abel
-    rw [hv_eq]
-    refine Submodule.add_mem_sup (Submodule.mem_span_singleton.mpr ⟨c, rfl⟩) ?_
-    show S.pairing S.hyperplaneClass (v - c • S.hyperplaneClass) = 0
-    rw [map_sub, map_smul, smul_eq_mul, S.hSq_self_intersection]
-    dsimp [c]
-    ring
+    refine Submodule.mem_sup.mpr ⟨_, S.component_mem_ambientLine v, _,
+      S.sub_component_mem_prim v, ?_⟩
+    abel
 
 theorem finrank_ambientLine (S : SexticFourfoldDatum Z V N) :
     Module.finrank ℚ S.ambientLine = 1 :=
@@ -108,18 +129,13 @@ theorem algebraicClasses_eq_sup_prim (S : SexticFourfoldDatum Z V N) :
     S.algebraicClasses = S.ambientLine ⊔ (S.algebraicClasses ⊓ S.primSubmodule) := by
   apply le_antisymm
   · intro v hv
-    let c : ℚ := S.pairing S.hyperplaneClass v / 6
-    have hc_mem : c • S.hyperplaneClass ∈ S.ambientLine :=
-      Submodule.mem_span_singleton.mpr ⟨c, rfl⟩
-    have hp_mem : v - c • S.hyperplaneClass ∈ S.algebraicClasses ⊓ S.primSubmodule := by
-      refine ⟨Submodule.sub_mem _ hv (S.ambientLine_le_algebraicClasses hc_mem), ?_⟩
-      show S.pairing S.hyperplaneClass (v - c • S.hyperplaneClass) = 0
-      rw [map_sub, map_smul, smul_eq_mul, S.hSq_self_intersection]
-      dsimp [c]
-      ring
-    have hv_eq : v = c • S.hyperplaneClass + (v - c • S.hyperplaneClass) := by abel
-    rw [hv_eq]
-    exact Submodule.add_mem_sup hc_mem hp_mem
+    have hc_mem := S.component_mem_ambientLine v
+    have hp_mem : v - (S.pairing S.hyperplaneClass v / 6) • S.hyperplaneClass ∈
+        S.algebraicClasses ⊓ S.primSubmodule :=
+      ⟨Submodule.sub_mem _ hv (S.ambientLine_le_algebraicClasses hc_mem),
+        S.sub_component_mem_prim v⟩
+    refine Submodule.mem_sup.mpr ⟨_, hc_mem, _, hp_mem, ?_⟩
+    abel
   · exact sup_le S.ambientLine_le_algebraicClasses inf_le_left
 
 theorem general_fourfold_iff_prim_cycle_rank_1751
@@ -139,17 +155,17 @@ theorem general_fourfold_iff_prim_cycle_rank_1751
   have hdim_alg :
       Module.finrank ℚ S.algebraicClasses =
         1 + Module.finrank ℚ (↑(S.algebraicClasses ⊓ S.primSubmodule)) := by
-    conv_lhs => rw [S.algebraicClasses_eq_sup_prim]
     have hsup := Submodule.finrank_sup_add_finrank_inf_eq
       S.ambientLine (S.algebraicClasses ⊓ S.primSubmodule)
-    rw [hdisj.eq_bot, finrank_bot, add_zero, S.finrank_ambientLine] at hsup
-    exact hsup.symm
-  unfold HodgeConjecture.general_fourfold HodgeConjecture
+    rw [hdisj.eq_bot, finrank_bot, add_zero, S.finrank_ambientLine,
+      ← S.algebraicClasses_eq_sup_prim] at hsup
+    exact hsup
+  show S.hodgeClasses ≤ S.algebraicClasses ↔ _
   constructor
   · intro hsub
     have heq : S.algebraicClasses = S.hodgeClasses := le_antisymm hle hsub
-    have hdim_eq : Module.finrank ℚ S.algebraicClasses = Module.finrank ℚ S.hodgeClasses :=
-      congrArg (Module.finrank ℚ) heq
+    have hdim_eq : Module.finrank ℚ S.algebraicClasses = Module.finrank ℚ S.hodgeClasses := by
+      rw [heq]
     omega
   · intro hprim
     have hdim_eq : Module.finrank ℚ S.algebraicClasses = Module.finrank ℚ S.hodgeClasses := by
