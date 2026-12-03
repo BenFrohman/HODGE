@@ -1,0 +1,29 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\sloppy
+\title{Two Distinct Uses of the Word ``Residue'':\\ Classical Quadratic Residues versus Algebraic Residue Certificates}
+\author{Benjamin Stanley Frohman\\ \small Independent Researcher, Texas, United States\\ \small ORCID 0009-0006-7068-3718}
+\date{Version @VERSION@, @DATE@ (Texas)}
+\begin{document}
+\maketitle
+\begin{abstract}
+This short note explicitly separates two unrelated notions that share the English word ``residue.'' The first is the classical quadratic residue of elementary number theory (Legendre and Jacobi symbols). The second is the residue algebra of an explicit univariate modulus appearing in the Stage 1/2 Lean certificates of the HODGE formalization (Jacobian determinants, Wronskians, B\'ezout identities). The residue-algebra certificates do not depend on the classical theory; an official CI run checks this mechanically.
+\end{abstract}
+\noindent Copyright (c) 2026 Benjamin Stanley Frohman. This note is licensed under CC BY 4.0; the Lean code is licensed under the Apache License 2.0. DOI \href{https://doi.org/@DOI@}{@DOI@}. This PDF was built by the official GitHub Actions run @RUN@ (workflow ``Residue note paper'') on commit \texttt{@COMMIT@} of BenFrohman/HODGE.
+
+\section{Classical quadratic residues}
+An integer $a$ is a quadratic residue modulo an odd prime $p$ if $x^2 \equiv a \pmod p$ is solvable. The Legendre symbol encodes this information. Mathlib formalizes the symbol, quadratic reciprocity, and the Jacobi symbol extension.
+
+\section{Algebraic residue certificates}
+The modules \texttt{Hodge.ExplicitResidueAlgebra} and \texttt{Hodge.ExplicitResidueCertificates} of \url{https://github.com/BenFrohman/HODGE} establish non-vanishing statements, Jacobian determinant and Wronskian identities, and B\'ezout identities $u\cdot r + v\cdot M = 1$ in $\mathbb{Q}[X]$ for a fixed degree-$24$ section modulus $M$. These are exact identities in the polynomial ring, not congruences of integers.
+
+\section{Separation}
+No constant of the classical quadratic-residue theory is used by the residue-algebra certificates. Conversely, Mathlib's quadratic-residue theory does not import the HODGE modules. The shared vocabulary is accidental.
+
+\section{Lean certificate}
+The official GitHub Actions run 46762068266 (workflow ``Residue note certificate'') on commit \texttt{9951aa860554d2c8af0116a36f012c80cdb61c73} of BenFrohman/HODGE (Lean v4.22.0, Mathlib v4.22.0; \texttt{lake-manifest.json} sha256 \texttt{5cc93cd3ce5c0a5f74267c7d1a9a2b50f5cbabd58a6dc7bfa3bd5dfcad6a36c1}) runs a full \texttt{lake build}, finds no \texttt{declaration uses sorry} and no error in the full build log, and reports by \texttt{\#print axioms} that all 52 theorems of the two modules depend only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The same run executes \texttt{scripts/ResidueSeparationCheck.lean}, which walks the transitive closure of the constants used by every declaration of the two modules (43\,127 constants) and finds none named \texttt{legendreSym}, \texttt{jacobiSym}, \texttt{quadraticChar}, \texttt{quadraticCharFun} or \texttt{qrSign} or declared in \texttt{Mathlib.NumberTheory.LegendreSymbol}; as a positive control the same walk finds 118 such constants in the closure of quadratic reciprocity. The modules' mathematical content is unchanged from commit \texttt{e207394a9ed4255ad804860b8f69fde7e940dd54} cited in version~1.0, apart from file headers.
+\end{document}

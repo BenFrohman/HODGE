@@ -1,0 +1,26 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{amssymb}
+\usepackage{newunicodechar}
+\newunicodechar{²}{\textsuperscript{2}}\newunicodechar{³}{\textsuperscript{3}}\newunicodechar{ⁿ}{\textsuperscript{\textit{n}}}\newunicodechar{¹}{\textsuperscript{1}}\newunicodechar{⁰}{\textsuperscript{0}}
+\newunicodechar{₀}{\textsubscript{0}}\newunicodechar{₂}{\textsubscript{2}}\newunicodechar{₃}{\textsubscript{3}}\newunicodechar{₅}{\textsubscript{5}}\newunicodechar{ₙ}{\textsubscript{\textit{n}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}\newunicodechar{𝔽}{\ensuremath{\mathbb{F}}}\newunicodechar{ℙ}{\ensuremath{\mathbb{P}}}\newunicodechar{Ẽ}{\ensuremath{\tilde E}}
+\newunicodechar{−}{\ensuremath{-}}\newunicodechar{≥}{\ensuremath{\geq}}\newunicodechar{≠}{\ensuremath{\neq}}\newunicodechar{⊥}{\ensuremath{\bot}}\newunicodechar{∣}{\ensuremath{\mid}}\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{·}{\ensuremath{\cdot}}\newunicodechar{⌊}{\ensuremath{\lfloor}}\newunicodechar{⌋}{\ensuremath{\rfloor}}\newunicodechar{…}{\ldots}\newunicodechar{’}{'}
+\usepackage[margin=2.5cm]{geometry}\usepackage[hidelinks]{hyperref}\usepackage{microtype}
+\sloppy
+\title{Certification status, version @VERSION@\\\large Two Distinct Uses of the Word Residue: Classical Quadratic Residues versus Algebraic Residue Certificates}
+\author{Benjamin Stanley Frohman\\ORCID: 0009-0006-7068-3718\\Independent Researcher, Texas, United States}
+\date{@DATE@ (Texas)}
+\begin{document}\maketitle
+\noindent This version: DOI \href{https://doi.org/@DOI@}{@DOI@}. Previous version: 1.1, DOI \href{https://doi.org/10.5281/zenodo.24730562}{10.5281/zenodo.24730562}; its certification statement printed the words ``unpublished draft'' although that record is published, and its PDFs were compiled outside CI. This version changes no mathematical statement; both PDFs of this version were built from LaTeX source by the official GitHub Actions run @RUN@ (workflow ``Residue note paper'') on commit \texttt{@COMMIT@} of BenFrohman/HODGE. All versions (concept DOI): \href{https://doi.org/10.5281/zenodo.24191783}{10.5281/zenodo.24191783}. Every certificate below was produced by an official GitHub Actions run (lake build with the repository's own lean-toolchain and lake-manifest.json); the attached artifact is the file that run uploaded.
+
+\section*{Certification status}
+\begin{itemize}
+\item Lean-certified (kernel): all 52 theorems of Hodge.ExplicitResidueAlgebra and Hodge.ExplicitResidueCertificates (non-vanishing, Jacobian determinant and Wronskian identities, Bézout identities in ℚ[X] for the degree-24 modulus). BenFrohman/HODGE commit 9951aa860554d2c8af0116a36f012c80cdb61c73 (branch ci/residue-note-certificate, pull request \#63, not merged into \texttt{main}); official GitHub Actions run 46762068266 (Residue note certificate, Lean v4.22.0): full lake build green, 0 'declaration uses sorry' in the full build log, \#print axioms: only propext, Classical.choice, Quot.sound; lake-manifest.json sha256 5cc93cd3ce5c0a5f74267c7d1a9a2b50f5cbabd58a6dc7bfa3bd5dfcad6a36c1. The modules are unchanged from commit e207394 cited in version 1.0 apart from file headers.
+\item Separation (Section 3) checked mechanically in the same run: the transitive closure of constants used by the two modules (43127 constants) contains no constant of the classical quadratic-residue theory (legendreSym, jacobiSym, quadraticChar, quadraticCharFun, qrSign, Mathlib.NumberTheory.LegendreSymbol); the positive control finds 118 such constants in the closure of quadratic reciprocity. The CI artifact (sha256 51809f130de0570b1d05fd0b060fccf57c4f57575ca18d16c2fbbfe05e2bf840) and a source zip of that commit are attached.
+\item The classical facts about Legendre and Jacobi symbols are standard and cited, not re-proved here.
+\end{itemize}
+
+\section*{Rights}
+Copyright (c) 2026 Benjamin Stanley Frohman. The paper and this statement are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0) unless the record states otherwise; Lean code is licensed under the Apache License 2.0. Please cite this work (see NOTICE).
+\end{document}

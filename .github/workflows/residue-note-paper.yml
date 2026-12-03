@@ -1,0 +1,74 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. Released under Apache 2.0 license.
+# Builds the residue note and its certification statement (paper/residue-note/) from LaTeX source
+# and uploads the PDFs as an official CI artifact, so that no hand-compiled PDF is deposited.
+# Push and pull-request runs build a preview (DOI field "not reserved"); the deposit build is a
+# workflow_dispatch run with the DOI reserved on Zenodo for the new version.
+name: Residue note paper
+on:
+  push:
+    paths: ["paper/residue-note/**", ".github/workflows/residue-note-paper.yml"]
+  pull_request:
+    paths: ["paper/residue-note/**", ".github/workflows/residue-note-paper.yml"]
+  workflow_dispatch:
+    inputs:
+      doi:
+        description: DOI reserved on Zenodo for this version (e.g. 10.5281/zenodo.NNNNNNNN)
+        required: true
+        type: string
+      version:
+        description: Version label
+        required: true
+        default: "1.2"
+        type: string
+      date:
+        description: Date line (Texas)
+        required: true
+        default: "3 December 2026"
+        type: string
+permissions:
+  contents: read
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOI: ${{ inputs.doi || 'not reserved (preview build)' }}
+      VERSION: ${{ inputs.version || '1.2 (preview)' }}
+      DATE: ${{ inputs.date || '3 December 2026' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stamp DOI, version, run and commit
+        run: |
+          set -euo pipefail
+          case "$DOI" in 10.5281/zenodo.*|"not reserved (preview build)") ;; *) echo "bad DOI: $DOI"; exit 1;; esac
+          run="${GITHUB_RUN_ID}"
+          for f in paper/residue-note/ResidueSeparationNote.tex paper/residue-note/CERTIFICATION-STATUS.tex; do
+            python3 - "$f" <<'PY'
+          import os, sys
+          f = sys.argv[1]; t = open(f, encoding="utf-8").read()
+          for k, v in [("@DOI@", os.environ["DOI"]), ("@VERSION@", os.environ["VERSION"]), ("@DATE@", os.environ["DATE"]),
+                       ("@RUN@", os.environ["GITHUB_RUN_ID"]), ("@COMMIT@", os.environ["GITHUB_SHA"])]:
+              t = t.replace(k, v)
+          assert not any(k in t for k in ["@DOI@", "@VERSION@", "@DATE@", "@RUN@", "@COMMIT@"])
+          open(f, "w", encoding="utf-8").write(t)
+          PY
+          done
+          if grep -n "(unpublished draft)" paper/residue-note/*.tex; then exit 1; fi
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: |
+            ResidueSeparationNote.tex
+            CERTIFICATION-STATUS.tex
+          working_directory: paper/residue-note
+      - name: Collect artifact
+        run: |
+          set -euo pipefail
+          out=residue-note-paper; mkdir -p "$out"
+          cp paper/residue-note/*.pdf paper/residue-note/*.tex "$out/"
+          printf 'commit: %s\nrun: %s/%s/actions/runs/%s\ndoi: %s\nversion: %s\n' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$DOI" "$VERSION" > "$out/BUILD-INFO.txt"
+          (cd "$out" && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: residue-note-paper-${{ github.sha }}-run${{ github.run_id }}
+          path: residue-note-paper/
+          if-no-files-found: error
