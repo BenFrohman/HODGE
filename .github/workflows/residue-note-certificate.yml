@@ -1,0 +1,84 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+# Released under Apache 2.0 license as described in the file LICENSE.
+# Authors: Benjamin Stanley Frohman
+#
+# Certificate for the note "Two Distinct Uses of the Word Residue" (Zenodo concept of 24191784).
+# Real lake build with the repository's own lean-toolchain, lake-manifest.json and the Mathlib
+# cache. Every step may fail; nothing is masked. Uploads the full build log, the #print axioms
+# output for every theorem of the residue modules, the separation check and lake-manifest.json.
+name: Residue note certificate
+
+on:
+  push:
+    branches: [ci/residue-note-certificate, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  residue-note-certificate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Environment and pins
+        run: |
+          set -euo pipefail
+          mkdir -p cert-out
+          cp lake-manifest.json cert-out/lake-manifest.json
+          cp lean-toolchain cert-out/lean-toolchain
+          sha256sum lake-manifest.json lean-toolchain | tee cert-out/pin-hashes.txt
+          {
+            echo "commit: $(git rev-parse HEAD)"
+            echo "lean-toolchain: $(cat lean-toolchain)"
+            echo "lean --version: $(lean --version)"
+            echo "lake --version: $(lake --version)"
+            echo "lake_manifest_sha256: $(sha256sum lake-manifest.json | awk '{print $1}')"
+            echo "date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } | tee cert-out/environment.txt
+      - name: Get Mathlib cache
+        run: lake exe cache get
+      - name: lake build (full default targets)
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee cert-out/build.log
+      - name: Guard lake-manifest.json against drift
+        run: git diff --exit-code -- lake-manifest.json
+      - name: Full build log scan (no exclusions)
+        run: |
+          set -euo pipefail
+          if grep -nE "declaration uses '?sorry'?" cert-out/build.log; then
+            echo "FAIL: the build log reports a declaration that uses sorry" | tee cert-out/build-scan.txt; exit 1
+          fi
+          if grep -nE "^error|: error" cert-out/build.log; then
+            echo "FAIL: the build log reports an error" | tee cert-out/build-scan.txt; exit 1
+          fi
+          grep -q "Build completed successfully" cert-out/build.log
+          echo "PASS: $(wc -l < cert-out/build.log) log lines scanned; 0 'declaration uses sorry', 0 errors" | tee cert-out/build-scan.txt
+      - name: Source scan (sorry / admit / native_decide / axiom)
+        run: |
+          set -o pipefail
+          python3 scripts/check_no_sorry.py 2>&1 | tee cert-out/source-scan.txt
+      - name: '#print axioms for every theorem of the residue modules'
+        run: |
+          set -o pipefail
+          python3 scripts/check_residue_axioms.py 2>&1 | tee cert-out/axioms.txt
+      - name: Separation check (Section 3 of the note)
+        run: |
+          set -o pipefail
+          lake env lean scripts/ResidueSeparationCheck.lean 2>&1 | tee cert-out/separation-check.txt
+          grep -q "SEPARATION PASS" cert-out/separation-check.txt
+          grep -q "CONTROL PASS" cert-out/separation-check.txt
+      - name: Upload certificate files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: residue-note-certificate
+          path: cert-out/

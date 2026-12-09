@@ -68,6 +68,8 @@ import Hodge.GeometricCycleClass
 import Hodge.OpenCase
 
 import Hodge.ExplicitJacobianIndependence
+import Hodge.SexticFourfoldDatum
+import Hodge.OpenFrontiers
 
 /-!
 # Hodge
