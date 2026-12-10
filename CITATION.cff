@@ -14,3 +14,7 @@ license: "Apache-2.0"
 repository-code: "https://github.com/BenFrohman/HODGE"
 url: "https://doi.org/10.5281/zenodo.23629480"
 abstract: "Lean files now explicitly record 2 ≤ ρ_Hdg(V(F)) ≤ 1752 for the chain sextic (gap 1750). Reverse arrow remains open."
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.23629479
+    description: 'Zenodo concept DOI (all versions): The Cycle Class Map, the Reverse Arrow, and a Classical Constructor on Three Fourfolds: Lean 4 Formalization and Hodge Ledger'
