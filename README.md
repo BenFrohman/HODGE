@@ -8,6 +8,17 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--7068--3718-brightgreen.svg)](https://orcid.org/0009-0006-7068-3718)
 
+## Current official CI kernel certificate
+
+[certificates/kernel-certificate-run48226958697-ea66196d/](certificates/kernel-certificate-run48226958697-ea66196d/) holds the unmodified CI artifact from [run 48226958697](https://github.com/BenFrohman/HODGE/actions/runs/48226958697) on commit `ea66196d` (main), whose Lean sources match this branch. Quoted from its files:
+- `lean-toolchain: leanprover/lean4:v4.22.0`
+- `Build completed successfully.`
+- `RESULT: 0 hits`
+- `AUDIT PASS: 1198 theorems in 74 modules depend only on propext, Classical.choice, Quot.sound (or on no axioms)`
+- `RESULT: 82 of 82 modules replayed through the kernel, 0 failures`
+
+The earlier certificate files in `certificates/` (run 43157359818, run 43929872589, run 43929872675, run 43932188379, run 43937940900) are kept unchanged as history.
+
 ## Kernel certificate
 
 [certificates/CERTIFICATE.md](certificates/CERTIFICATE.md): commit `2265e39`, `leanprover/lean4:v4.22.0`. `lake build` passes; the sorry/axiom scan finds 0 hits; **1154 theorems depend only on `propext`, `Classical.choice`, `Quot.sound`**; 78 of 78 modules replayed through the kernel, 0 failures ([CI run](https://github.com/BenFrohman/HODGE/actions/runs/43937940900)).
@@ -200,3 +211,18 @@ It is not the reverse arrow on every class of `V(F)`.
 Apache License 2.0. Copyright (c) 2026 Benjamin Stanley Frohman.
 
 Any use, reproduction, or redistribution, in whole or in part, must retain the [NOTICE](NOTICE) file and credit Benjamin Stanley Frohman as the author. If you use this work in a publication, please cite it (see [CITATION.cff](CITATION.cff) / the Zenodo DOI).
+
+## Zenodo records: current versions
+
+Zenodo records cited above or linking to this repository, with their concept DOI and the current version on Zenodo. Version DOIs cited elsewhere in this README for a specific earlier version are left as they were.
+
+- Exact Bézout Certificates and Coefficient Nonvanishing at Section Roots: Lean Stage 2 Algebraic Certificates: concept DOI (all versions) [10.5281/zenodo.24025149](https://doi.org/10.5281/zenodo.24025149); current version 3 (2026-12-03) [10.5281/zenodo.24810477](https://doi.org/10.5281/zenodo.24810477).
+- Polynomial, Determinant, and Formal-Derivative Identities for an Explicit Sextic Section: Lean Stage 1 Algebraic Certificates: concept DOI (all versions) [10.5281/zenodo.24025147](https://doi.org/10.5281/zenodo.24025147); current version 3 (2026-12-03) [10.5281/zenodo.24810476](https://doi.org/10.5281/zenodo.24810476).
+- Classical Quadratic Residues: Summary and Connections to Residue Algebra Certificates and Sieve Barriers: concept DOI (all versions) [10.5281/zenodo.24483572](https://doi.org/10.5281/zenodo.24483572); current version 1.1.1 (2026-12-03) [10.5281/zenodo.24810595](https://doi.org/10.5281/zenodo.24810595).
+- Two Distinct Uses of the Word Residue: Classical Quadratic Residues versus Algebraic Residue Certificates: concept DOI (all versions) [10.5281/zenodo.24191783](https://doi.org/10.5281/zenodo.24191783); current version 1.2 (2026-12-03) [10.5281/zenodo.24797340](https://doi.org/10.5281/zenodo.24797340).
+- Degree-five Independence and a Nonzero Explicit Jacobian Class: concept DOI (all versions) [10.5281/zenodo.24145348](https://doi.org/10.5281/zenodo.24145348); current version 1.1 (2026-11-11) [10.5281/zenodo.24145349](https://doi.org/10.5281/zenodo.24145349).
+- Binary Jacobian Quotient Representatives and H/G Common-Zero Exclusion: Lean Stage 3 Algebraic Certificates: concept DOI (all versions) [10.5281/zenodo.24145346](https://doi.org/10.5281/zenodo.24145346); current version 1.1 (2026-11-11) [10.5281/zenodo.24145347](https://doi.org/10.5281/zenodo.24145347).
+- The Hodge conjecture for a Delsarte sextic fourfold: concept DOI (all versions) [10.5281/zenodo.23935907](https://doi.org/10.5281/zenodo.23935907); current version 1.5 (2026-11-10) [10.5281/zenodo.24119724](https://doi.org/10.5281/zenodo.24119724).
+- FermatQuinticJacobian: Lean 4 Jacobian-Ring Certificates for the Fermat Quintic Fourfold - Smoothness, Hilbert Series (1+t+t^2+t^3)^6, and Primitive Hodge Numbers (0, 120, 580, 120): concept DOI (all versions) [10.5281/zenodo.23867529](https://doi.org/10.5281/zenodo.23867529); current version 1.3.0 (2026-11-04) [10.5281/zenodo.23942893](https://doi.org/10.5281/zenodo.23942893).
+- FermatQuinticHost: Lean 4 Certificates for the Fermat Quintic Fourfold in P^5 - Smoothness, Jacobian-Ring Hodge Numbers (0, 120, 580, 120), and the Dwork Members psi = 1 (singular) and psi = 2 (smooth): concept DOI (all versions) [10.5281/zenodo.23652989](https://doi.org/10.5281/zenodo.23652989); current version 1.2.0 (2026-11-04) [10.5281/zenodo.23942892](https://doi.org/10.5281/zenodo.23942892).
+- The Cycle Class Map, the Reverse Arrow, and a Classical Constructor on Three Fourfolds: Lean 4 Formalization and Hodge Ledger: concept DOI (all versions) [10.5281/zenodo.23867495](https://doi.org/10.5281/zenodo.23867495); current version 1.1.2.1 (2026-11-03) [10.5281/zenodo.23932891](https://doi.org/10.5281/zenodo.23932891).
