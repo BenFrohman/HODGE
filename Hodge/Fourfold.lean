@@ -76,4 +76,17 @@ theorem HodgeConjecture.LefschetzTwoTwo_iff
       HodgeConjecture.general_fourfold D h :=
   Iff.rfl
 
+/-- Conditional. The hypothesis `h_gen` is the conclusion; no new content. -/
+theorem HodgeConjecture.lefschetzTwoTwo_of_general
+    (D : Datum Z V N) (h : D.codim = 2)
+    (h_gen : HodgeConjecture.general_fourfold D h) :
+    HodgeConjecture.LefschetzTwoTwo D h :=
+  h_gen
+
+/-- Restricted to data carrying a `CycleSection`. Not the general fourfold. -/
+theorem HodgeConjecture.lefschetzTwoTwo_of_section
+    (D : Datum Z V N) [CycleSection D] (h : D.codim = 2) :
+    HodgeConjecture.LefschetzTwoTwo D h :=
+  HodgeConjecture.of_section D
+
 end Hodge

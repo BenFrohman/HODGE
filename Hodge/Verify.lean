@@ -90,3 +90,5 @@ No `construct_of_codim_ge_two`.
 #print axioms Hodge.FermatCubicHost.primHodge_of_negative_degree
 #print axioms Hodge.QuinticHost.quintic_primHodge_h40_zero
 #print axioms Hodge.QuinticHost.quintic_primHodge_h04_zero
+#print axioms Hodge.HodgeConjecture.lefschetzTwoTwo_of_general
+#print axioms Hodge.HodgeConjecture.lefschetzTwoTwo_of_section
