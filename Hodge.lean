@@ -71,6 +71,7 @@ import Hodge.OpenCase
 import Hodge.ExplicitJacobianIndependence
 import Hodge.SexticFourfoldDatum
 import Hodge.OpenFrontiers
+import Hodge.ConditionalRelease
 
 /-!
 # Hodge

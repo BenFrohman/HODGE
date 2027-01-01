@@ -205,6 +205,8 @@ It is not a bigger statement than Hodge: Hodge is `∀ D`, a list is not `∀`.
 
 `contains_two_planes` is the easy arrow on `V(F)`: `Π, Π_{-1} ⊂ V(F)`.
 It is not the reverse arrow on every class of `V(F)`.
+**Conditional release hypotheses** (`Hodge/ConditionalRelease.lean`): the named `Prop` hypotheses `CycleClassSurjectiveOnHodge`, `CycleClassMapSurjectiveOnHodge`, and `OfAlgebraicSurjective` are explicit assumptions, not proved theorems; concrete releases cover only the certified hosts and degenerate `PUnit` data, `PUnit`/`ℚ` counterexamples show the hypotheses cannot be dropped for unspecified data, and the Clay Hodge conjecture remains open.
+
 
 ## License
 
