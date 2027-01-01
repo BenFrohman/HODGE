@@ -3,8 +3,8 @@
 
 Author: Benjamin Stanley Frohman (@BenFrohman).
 
-The live repository on GitHub is the current library. The workspace
-`/home/workdir/artifacts/HODGE-lean/` is an older, smaller snapshot
+The live repository on GitHub is the current library. A local copy named
+`HODGE-lean` (outside this repository) is an older, smaller snapshot
 (Basic, Examples, Fourfold, Frontier, Integral, Known, Quadric). It must
 not replace Hodge/ on this repo.
 

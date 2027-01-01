@@ -292,7 +292,7 @@ from Stage~2 are split into this paper.
 {\sloppy
 
 A Stage~1 seven-declaration \lean{\#print axioms} audit
-(\path{/workspace/hodge-formal-stage1-evidence-20261106/axioms.txt},
+(\path{axioms.txt} in the Stage~1 local evidence directory \path{hodge-formal-stage1-evidence-20261106}, not in this repository;
 source \lean{Stage1Audit.lean}) reports only the standard Lean axioms
 \lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}
 (the first two theorems use only \lean{propext} and \lean{Quot.sound}).
@@ -347,18 +347,18 @@ lake build Hodge.ExplicitResidueAlgebra \
 python3 scripts/check_residue_axioms.py
 \end{verbatim}
 
-Local evidence directories inspected while preparing this draft (read-only;
+Local evidence directories (outside this repository) inspected while preparing this draft (read-only;
 another worker packages proof evidence):
 \begin{itemize}[leftmargin=1.4em]
-\item \path{/workspace/hodge-formal-stage1-20261106/}
+\item the Stage~1 repository worktree
       (mathematical source pin \path{e207394a9ed4255ad804860b8f69fde7e940dd54};
       later inspected worktree \path{fefe2ba9d87c900b538d02c13f7f51f375fcd285}
       retains identical reviewed modules, audit, and toolchain/lock files);
-\item \path{/workspace/hodge-formal-stage1-evidence-20261106/}
+\item the Stage~1 evidence directory \path{hodge-formal-stage1-evidence-20261106}
       (\lean{Stage1Audit.lean}, \lean{axioms.txt},
       \lean{baseline-explicit-curve.lean});
-\item \path{/workspace/hodge-formal-stage2-evidence-20261106/}
-      and \path{/workspace/hodge-certificate-delivery-20261106/}
+\item the Stage~2 evidence directory \path{hodge-formal-stage2-evidence-20261106}
+      and the certificate delivery directory \path{hodge-certificate-delivery-20261106}
       (build/audit logs cited above).
 \end{itemize}
 

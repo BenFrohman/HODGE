@@ -11,10 +11,10 @@
     "lake-manifest.json": "5cc93cd3ce5c0a5f74267c7d1a9a2b50f5cbabd58a6dc7bfa3bd5dfcad6a36c1",
     "lean-toolchain": "8f6680f8389e8adee06cb2bd44372c6d60dce0e8301630b61a99a5642d1bd71b",
     "paper/formalization-notes/README.md": "a19ae56bc8d720ee22d03da3dc665805dcf710f4afbee94aa3044f02051c906e",
-    "paper/formalization-notes/note1-residue-algebra-stage1.pdf": "6310b59785186ae0791ba76482dd9e3dbcce1807d233a3a782558926029f84f8",
-    "paper/formalization-notes/note1-residue-algebra-stage1.tex": "112ee0b3915f177304b64442567c675ef2b0354810eacff21f5beb464492d272",
-    "paper/formalization-notes/note2-residue-certificates-stage2.pdf": "54ac859bc9326263992d2702e330cd561dfa092e62500205a8ead5b6cc64b223",
-    "paper/formalization-notes/note2-residue-certificates-stage2.tex": "50ba609e71b3c92c4c0a743bff6295531784b6e6d6c37d5d54b9179fcf8fdcf5",
+    "paper/formalization-notes/note1-residue-algebra-stage1.pdf": "5c2b9045a9cad17a5c65b1c65dc90f4d1e622a88ac5749ed72f4c7eab3fefdd0",
+    "paper/formalization-notes/note1-residue-algebra-stage1.tex": "aa499dc3ad024ec17a0d124ffd79da4456e0c192266ff4533e2a6f2388f93212",
+    "paper/formalization-notes/note2-residue-certificates-stage2.pdf": "fafb16ea04aca947dabb3e111c3768b7f35f3429762d23e94a5a783f2c843151",
+    "paper/formalization-notes/note2-residue-certificates-stage2.tex": "ec3987e08e0f30fec7f1494b0d95aa68206fb39a6459dbd6728a61bd8e71b872",
     "paper/formalization-notes/references.bib": "461c61301440101c5dc4c11fe523d153c5fa3bc262e8c87b8017d8128c73cb62"
   },
   "zenodo_draft_dois": {
@@ -36,7 +36,7 @@
   "papers_merge_commit": "82a630d110dd80cdebcb708ecbd150d7c41ac473",
   "main_tip_at_packaging": "9289b3c6ae3f2f3ef616493737c113a09c255330",
   "doi_update": {
-    "workspace": "/workspace/hodge-doi-update-20261106",
+    "workspace": "local worktree hodge-doi-update-20261106 (not in repository)",
     "base_main": "9289b3c6ae3f2f3ef616493737c113a09c255330",
     "papers_merge": "82a630d110dd80cdebcb708ecbd150d7c41ac473",
     "mathematical_source_pin_unchanged": "e207394a9ed4255ad804860b8f69fde7e940dd54",
@@ -76,7 +76,7 @@
         "paper/formalization-notes/note2-residue-certificates-stage2.tex",
         "paper/formalization-notes/references.bib"
       ],
-      "note": "Packaged manuscript bytes in this paper update; these hashes are not attributed to the historical mathematical-source commit."
+      "note": "Packaged manuscript bytes in this paper update; these hashes are not attributed to the historical mathematical-source commit. On 2027-01-01 (CT) local machine paths in note1/note2 were replaced with repository paths or generic wording and both PDFs were rebuilt; the note1/note2 hashes above are for those revised bytes. No mathematical content changed."
     }
   }
 }

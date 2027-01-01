@@ -159,6 +159,6 @@ obligations still assumed a fully formalized proof of HC for X.
   or arbitrary geometry objects were introduced. The new module is built
   explicitly; it is not silently claimed to be imported by the release root.
 - Audit source/output and the original section source snapshot are retained in
-  `/workspace/hodge-formal-stage1-evidence-20261106/`.
+  a local evidence directory (`hodge-formal-stage1-evidence-20261106`), outside this repository.
 - This stage changes no existing mathematical source and makes no remote
   writes, new PR, merge, tag, release or submission.
