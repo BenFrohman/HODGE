@@ -30,15 +30,15 @@
     "paper_ci_builds_notes": false
   },
   "local_evidence": {
-    "build_and_audit": "/workspace/hodge-stage3-evidence-20261106/build-and-audit-final.log",
+    "build_and_audit": "local evidence (not in repository): hodge-stage3-evidence-20261106/build-and-audit-final.log",
     "pass_line": "PASS: 65 incremental theorem declarations; standard axioms only",
-    "axioms_json": "/workspace/hodge-stage3-evidence-20261106/axioms-65.json",
-    "no_sorry": "/workspace/hodge-stage3-evidence-20261106/no-sorry-final.log",
-    "manifest": "/workspace/hodge-stage3-evidence-20261106/stage3-manifest.json",
-    "postmerge37_certify_log": "/workspace/hodge-stage3-evidence-20261106/postmerge37-certify.log",
-    "postmerge38_certify_log": "/workspace/hodge-stage3-evidence-20261106/postmerge38-certify.log",
-    "postmerge_binding": "/workspace/hodge-stage3-evidence-20261106/postmerge-binding.json",
-    "independent_review_typecheck_log": "/workspace/hodge-stage3-independent-review-typecheck.log",
+    "axioms_json": "local evidence (not in repository): hodge-stage3-evidence-20261106/axioms-65.json",
+    "no_sorry": "local evidence (not in repository): hodge-stage3-evidence-20261106/no-sorry-final.log",
+    "manifest": "local evidence (not in repository): hodge-stage3-evidence-20261106/stage3-manifest.json",
+    "postmerge37_certify_log": "local evidence (not in repository): hodge-stage3-evidence-20261106/postmerge37-certify.log",
+    "postmerge38_certify_log": "local evidence (not in repository): hodge-stage3-evidence-20261106/postmerge38-certify.log",
+    "postmerge_binding": "local evidence (not in repository): hodge-stage3-evidence-20261106/postmerge-binding.json",
+    "independent_review_typecheck_log": "local evidence (not in repository): hodge-stage3-independent-review-typecheck.log",
     "independent_review_typecheck_log_status": "empty (0 bytes); exit status alone may support typecheck completion; supplies no file-text axiom evidence \u2014 cite dedicated audit logs only"
   },
   "sha256": {

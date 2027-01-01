@@ -126,4 +126,4 @@ material; any future ambiguity needs owner review, not invented relicensing.
 - Mathematical proof checking uses no native-decision shortcut. Ordinary
   `decide +kernel` discharges only closed numerical bounds in the degree proof.
 - Audit/build evidence is retained in
-  `/workspace/hodge-formal-stage2-evidence-20261106/`.
+  a local evidence directory (`hodge-formal-stage2-evidence-20261106`), outside this repository.

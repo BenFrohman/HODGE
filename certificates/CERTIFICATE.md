@@ -31,5 +31,5 @@ The axiom result says the listed theorems are proved from Lean's standard axioms
 ## Rebuild
 
 ```
-git clone https://github.com/BenFrohman/HODGE.git && cd HODGE && git checkout 2265e39d50d241aa589c22aa7391779ca6260d33 && lake exe cache get && lake build && python3 certificates/tools/sorry_scan.py && python3 certificates/tools/gen_audit.py /tmp/KernelCertificateAudit.lean /tmp/modules.txt && lake env lean /tmp/KernelCertificateAudit.lean > /tmp/axioms.raw.txt && python3 certificates/tools/check_audit.py /tmp/axioms.raw.txt | tail -n 1
+git clone https://github.com/BenFrohman/HODGE.git && cd HODGE && git checkout 2265e39d50d241aa589c22aa7391779ca6260d33 && lake exe cache get && lake build && python3 certificates/tools/sorry_scan.py && A=$(mktemp -d) && python3 certificates/tools/gen_audit.py $A/KernelCertificateAudit.lean $A/modules.txt && lake env lean $A/KernelCertificateAudit.lean > $A/axioms.raw.txt && python3 certificates/tools/check_audit.py $A/axioms.raw.txt | tail -n 1
 ```
