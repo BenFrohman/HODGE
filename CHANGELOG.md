@@ -3,6 +3,13 @@
 
 Author: Benjamin Stanley Frohman (@BenFrohman).
 
+## 2027-01-01 Source note v1.1.0: verification appendix matched to main `9142f1a`
+
+- PR #68 (merged as `9142f1a`) fixed `Hodge/Attempt/FermatRecipeScope.lean` (import added, direct proof of the codimension inequality, theorem renamed `not_globalFermatRecipeConstructor`), turned `Hodge/JacobianGenerators.lean` into a re-export of `Hodge.SpecialSexticJacobian`, and added `Hodge/ConditionalRelease.lean` with the named `Prop` hypotheses `CycleClassSurjectiveOnHodge`, `CycleClassMapSurjectiveOnHodge` and `OfAlgebraicSurjective`, their conditional theorems, releases and counterexamples.
+- `papers/frohman-hodge-source-note.tex` and its PDF: the appendix now cites commit `9142f1a` and CI runs 53139560926 and 53139560913; the scope paragraph records that both previously excluded files compile; the axiom table is regenerated from the `AxiomAudit.lean` output of run 53139560926 (782 declarations, standard axioms only); a section on the conditional release hypotheses is added; the abstract, date and version (1.1.0) are updated. The note is marked CC BY 4.0.
+- `CERTIFICATE.md` and `README.md`: certificate counts updated to 782 audited declarations, 1225 theorems in 76 modules, and 85 of 85 modules replayed; the stale statements that the two files do not compile are corrected.
+- No declaration proves the Clay Hodge conjecture. For unspecified data each formulation depends on its named hypothesis.
+
 ## 2026-11-11 Non-vacuity model of the chain-sextic character core
 
 - New `Hodge/ChainSexticCharacterModel/`: a linear-algebra inhabitant of `ChainSexticCharacterCore` (and therefore of `ChainSexticCharacterBridge`) on the compact encoding `ModelH := Idx →₀ ℚ` of the full 27001-dimensional space. `equivDense : ModelH ≃ₗ[ℚ] DenseH` and `finrank = 27001` are proved from counting formulas, not by materializing a dense 27001-dimensional `Pi` space. The bridge hypotheses are transported along the equivalence to `DenseH`. In the model, `rho = 786`.
