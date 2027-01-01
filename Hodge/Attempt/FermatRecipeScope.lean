@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Stanley Frohman
 -/
 
+import Mathlib.Data.Nat.Notation
+
 /-!
 # The Fermat recipe is not a global constructor
 
@@ -31,10 +33,10 @@ def offLocusGadget : RecipeDatum where
   codim := 2
   hasFermatFactorization := false
 
-theorem recipe_is_not_global_constructor :
+theorem not_globalFermatRecipeConstructor :
     ¬ GlobalFermatRecipeConstructor := by
   intro hGlobal
-  have hSpec := hGlobal offLocusGadget (by decide)
+  have hSpec := hGlobal offLocusGadget (Nat.le_refl 2)
   unfold FermatRecipe at hSpec
   exact Bool.noConfusion hSpec
 

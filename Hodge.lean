@@ -28,6 +28,7 @@ import Hodge.PlaneSpanPairing
 import Hodge.SpecialSexticMembership
 import Hodge.HeadPlane
 import Hodge.SpecialSexticJacobian
+import Hodge.JacobianGenerators
 import Hodge.Hassett
 import Hodge.NamedFamilies
 import Hodge.SexticModuli
@@ -70,6 +71,7 @@ import Hodge.OpenCase
 import Hodge.ExplicitJacobianIndependence
 import Hodge.SexticFourfoldDatum
 import Hodge.OpenFrontiers
+import Hodge.ConditionalRelease
 
 /-!
 # Hodge

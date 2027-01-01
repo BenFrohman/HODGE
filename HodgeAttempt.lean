@@ -20,6 +20,7 @@ import Hodge.Attempt.IntersectionInvariants
 import Hodge.Attempt.SpecialSexticMembership
 import Hodge.Attempt.NamedSexticMembership
 import Hodge.Attempt.VacuityAudit
+import Hodge.Attempt.FermatRecipeScope
 
 /-!
 # HodgeAttempt

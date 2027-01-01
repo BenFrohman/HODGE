@@ -16,6 +16,7 @@ import Hodge
 import Hodge.Attempt.ClayStatement
 import Hodge.Attempt.FermatIdentities
 import Hodge.Attempt.FermatPlanes
+import Hodge.Attempt.FermatRecipeScope
 import Hodge.Attempt.GenericObstructed
 import Hodge.Attempt.Grading
 import Hodge.Attempt.IntersectionInvariants
@@ -49,6 +50,7 @@ import Hodge.SexticModuli
 import Hodge.Skeleton
 import Hodge.SpecialSextic
 import Hodge.SpecialSexticJacobian
+import Hodge.JacobianGenerators
 import Hodge.SpecialSexticMembership
 import Hodge.Verify
 import HodgeAttempt
@@ -60,6 +62,7 @@ import Hodge.ChainSexticR12
 import Hodge.ChainSexticR12Bridge
 import Hodge.ChainSexticCharacterCore
 import Hodge.GeometricCycleClass
+import Hodge.ConditionalRelease
 import Hodge.OpenCase
 
 /-!
@@ -836,3 +839,27 @@ Machine-checked Lean 4 module.
 #print axioms OpenCase.idFourfold_extraAlgebraic
 #print axioms OpenCase.extraAlgebraic_nonvacuous
 #print axioms OpenCase.not_extraRational22
+
+#print axioms Hodge.Attempt.not_globalFermatRecipeConstructor
+
+#print axioms Hodge.ConditionalRelease.hodgeConjecture_of_cycleClassSurjectiveOnHodge
+#print axioms Hodge.ConditionalRelease.general_fourfold_of_cycleClassSurjectiveOnHodge
+#print axioms Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge_of_section
+#print axioms Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge_of_certified
+#print axioms Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge_projectiveFourSpace
+#print axioms Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge_kleinQuadric
+#print axioms Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge_productOfPlanes
+#print axioms Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge_fermatTwoPlanes
+#print axioms Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge_specialSexticPlaneSpan
+#print axioms Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge_hassettPlaneSpan
+#print axioms Hodge.ConditionalRelease.zeroCycleCounterexampleDatum_codim
+#print axioms Hodge.ConditionalRelease.not_cycleClassSurjectiveOnHodge_zeroCycleCounterexampleDatum
+#print axioms Hodge.ConditionalRelease.not_hodgeConjecture_zeroCycleCounterexampleDatum
+#print axioms Hodge.ConditionalRelease.not_forall_general_fourfold
+#print axioms Hodge.ConditionalRelease.geometricHodgeConjecture_of_cycleClassMapSurjectiveOnHodge
+#print axioms Hodge.ConditionalRelease.cycleClassMapSurjectiveOnHodge_trivialGeometricData
+#print axioms Hodge.ConditionalRelease.geometricHodgeConjecture_trivialGeometricData
+#print axioms Hodge.ConditionalRelease.not_cycleClassMapSurjectiveOnHodge_zeroCycleGeometricCounterexample
+#print axioms Hodge.ConditionalRelease.not_geometricHodgeConjecture_zeroCycleGeometricCounterexample
+#print axioms Hodge.ConditionalRelease.not_forall_geometricHodgeConjecture
+#print axioms Hodge.ConditionalRelease.rationalHodgeCodimTwo_of_ofAlgebraicSurjective
