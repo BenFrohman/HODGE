@@ -1,4 +1,4 @@
-% Copyright (c) 2026 Benjamin Stanley Frohman. Licensed under Apache-2.0.
+% Copyright (c) 2026 Benjamin Stanley Frohman. This note is licensed under CC BY 4.0.
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[margin=1.15in]{geometry}
@@ -20,10 +20,13 @@
 \title{\textbf{The Cycle Class of a Subvariety\\[0.25em]
 and the Reverse Arrow of the Hodge Conjecture}}
 \author{Benjamin Stanley Frohman}
-\date{20 September 2026. Integral correction: 28 September 2026.\\ Monodromy note: 28 September 2026.}
+\date{20 September 2026. Integral correction: 28 September 2026.\\ Monodromy note: 28 September 2026.\\
+Version 1.1.0: verification appendix updated to main \texttt{9142f1a}, 1 January 2027.\\ Licensed under CC BY 4.0.}
 
 \usepackage{longtable}
 \usepackage{url}
+\usepackage{seqsplit}
+\newcommand{\lpath}[1]{{\ttfamily\seqsplit{#1}}}
 \begin{document}
 \maketitle
 
@@ -33,7 +36,19 @@ This note typesets, without omission, the author's written account of the\\
 cycle class map and of what remains open in the Hodge conjecture.\\
 It does not add a construction of the inverse.\\
 The Clay statement is rational. The integral Hodge conjecture is stated\\
-separately below and is not claimed as a theorem of this note.
+separately below and is not claimed as a theorem of this note.\\[0.4em]
+\textbf{Abstract (version 1.1.0).} The body of this note is unchanged. The\\
+verification appendix now reports the repository at main \texttt{9142f1a}:\\
+\texttt{AxiomAudit.lean} audits 782 declarations, all with only the standard\\
+axioms, and the two files previously listed as excluded,\\
+\texttt{Hodge.JacobianGenerators} and \texttt{Hodge.Attempt.FermatRecipeScope},\\
+now compile. A new section describes the named surjectivity hypotheses\\
+\texttt{CycleClassSurjectiveOnHodge}, \texttt{CycleClassMapSurjectiveOnHodge}\\
+and \texttt{OfAlgebraicSurjective} of \texttt{Hodge/ConditionalRelease.lean},\\
+the conditional theorems proved from them, the releases on the six named\\
+data and on trivial geometric data, and the counterexamples. No declaration\\
+proves the Clay Hodge conjecture. For unspecified data each formulation\\
+depends on its named hypothesis, which is an assumption, not a theorem.
 \end{center}
 
 \vspace{0.8em}
@@ -185,17 +200,19 @@ The formal development was machine-checked as follows.
 {\raggedright
 \begin{itemize}
 \item Repository:\\ {\footnotesize\url{https://github.com/BenFrohman/HODGE}}
-\item Verified commit:\\ {\footnotesize\texttt{fc6ad0982a118a824c554001ee4ad10bf401766c}}
+\item Verified commit (main, merge of pull request 68):\\ {\footnotesize\texttt{9142f1a0682540a2a7420392dc4e359601cadb83}}
 \item Lean toolchain: \texttt{leanprover/lean4:v4.22.0}
 \item Mathlib: tag \texttt{v4.22.0}, commit (from \texttt{lake-manifest.json})\\ {\footnotesize\texttt{79e94a093aff4a60fb1b1f92d9681e407124c2ca}}
-\item Continuous integration runs on the verified commit (both passed): certificate workflow (build, axiom audit, \texttt{sorry}/\texttt{axiom}/\texttt{native\_decide} scan)\\ {\footnotesize\url{https://github.com/BenFrohman/HODGE/actions/runs/41731467848}}\\ and Lean build workflow\\ {\footnotesize\url{https://github.com/BenFrohman/HODGE/actions/runs/41731468054}}
-\item SHA-256 of the GitHub source tarball of the verified commit, downloaded twice with identical result:\\ {\footnotesize\url{https://github.com/BenFrohman/HODGE/archive/fc6ad0982a118a824c554001ee4ad10bf401766c.tar.gz}}\\
-{\footnotesize\texttt{b30e388de1f1dc9d06b852622d22889813cf68bea06e5be0be9c51fea8b2d620}}
+\item Continuous integration runs on the verified commit (all passed): Lean certificate workflow (build, axiom audit, \texttt{sorry}/\texttt{axiom}/\texttt{native\_decide} scan)\\ {\footnotesize\url{https://github.com/BenFrohman/HODGE/actions/runs/53139560926}}\\ and kernel certificate workflow (collectAxioms audit and lean4checker replay)\\ {\footnotesize\url{https://github.com/BenFrohman/HODGE/actions/runs/53139560913}}
+\item SHA-256 of the GitHub source tarball of the verified commit, downloaded twice with identical result:\\ {\footnotesize\url{https://github.com/BenFrohman/HODGE/archive/9142f1a0682540a2a7420392dc4e359601cadb83.tar.gz}}\\
+{\footnotesize\texttt{3c03d9a906d7329e46270d2264b9e3e1b2fef9b0843626601b74f2363aab0980}}
 \end{itemize}\par}
 
-The tarball hash refers to the verified commit rather than to a release tag, since a document cannot contain the hash of an archive that includes itself. The Lean sources are unchanged between that commit and the release tag.
+The tarball hash refers to the verified commit \texttt{9142f1a}, which contains the Lean sources audited below. This version of the note was written after that commit and changes only documentation, so it cannot contain the hash of an archive that includes itself.
 
-\textbf{Scope.} The audited build consists of the default \texttt{lake} targets \texttt{Hodge} (307 theorems), \texttt{HodgeAttempt} (41 theorems; a sandbox that is \emph{not} the Clay Hodge statement and proves no Clay result) and \texttt{AxiomPrint} (axiom reports only, no theorems), 348 theorem declarations in total (238 written in the source and 110 generated automatically by Lean, such as constructor injectivity, \texttt{sizeOf} and equation lemmas). The \texttt{Hodge} root imports every module of the library except \texttt{Hodge.JacobianGenerators}, which is excluded because it redeclares, with the same names and statements, the declarations of \texttt{Hodge.SpecialSexticJacobian} (already certified) and so cannot be imported alongside it. Also excluded: \texttt{Hodge.Attempt.FermatRecipeScope}, which does not compile as committed (missing \(\mathbb{N}\) notation import; \texttt{decide} is stuck on \(2\le\texttt{offLocusGadget.codim}\)) and whose theorem \texttt{recipe\_is\_not\_global\_constructor} duplicates a certified declaration of the same name in \texttt{Hodge.Attempt.ParameterLocus}.
+\textbf{Scope.} On the verified commit the default \texttt{lake} targets are \texttt{Hodge}, \texttt{AxiomPrint}, \texttt{HodgeAttempt} (a sandbox that is \emph{not} the Clay Hodge statement and proves no Clay result) and \texttt{TruthGateLock}. \texttt{AxiomAudit.lean} lists 782 declarations for \texttt{\#print axioms}, and the Lean certificate run reports \texttt{audited 782 declarations, 782 with standard axioms only}: 171 depend on no axioms, 80 on \texttt{[propext]}, 41 on \texttt{[propext, Quot.sound]}, 2 on \texttt{[Classical.choice]} and 488 on \texttt{[propext, Classical.choice, Quot.sound]}. The kernel certificate run reports \texttt{AUDIT PASS: 1225 theorems in 76 modules depend only on propext, Classical.choice, Quot.sound (or on no axioms)} and \texttt{RESULT: 85 of 85 modules replayed through the kernel, 0 failures}. The earlier count of 348 theorem declarations belonged to commit \texttt{fc6ad09} and is superseded.
+
+The \texttt{Hodge} root now imports \texttt{Hodge.JacobianGenerators}, and \texttt{HodgeAttempt} imports \texttt{Hodge.Attempt.FermatRecipeScope}. Both files compile on the verified commit, as recorded in the certificate artifact. \texttt{Hodge.JacobianGenerators} is now a re-export shim: it contains only \texttt{import Hodge.SpecialSexticJacobian}, so the earlier duplicate declarations are gone and older imports still resolve. In \texttt{Hodge.Attempt.FermatRecipeScope} the missing \(\mathbb{N}\) notation import was added and the codimension inequality is proved directly (\texttt{Nat.le\_refl 2}); its theorem is now named \texttt{not\_globalFermatRecipeConstructor}, so it no longer clashes with \texttt{recipe\_is\_not\_global\_constructor} in \texttt{Hodge.Attempt.ParameterLocus}. The certificate run also records, as information outside the certificate, that \texttt{drafts/OpenCase.lean} still fails to compile; that draft is the old open-case skeleton, and the rebuilt module \texttt{Hodge.OpenCase} is in the build.
 
 \textbf{What the Lean development does and does not prove.} The body of this note is a mathematical exposition; its theorems are cited from the literature, not proved in Lean. The table records, for each claim of the body that has a Lean counterpart, exactly what the Lean declaration states.
 
@@ -215,363 +232,819 @@ Rational vs.\ integral conjecture are different & \path{Hodge.Integral.rational_
 The Hodge conjecture for a general fourfold is open & \path{Hodge.Clay.RationalHodgeCodimTwo}, \path{Hodge.HodgeConjecture.general_fourfold_iff_clay} & \path{RationalHodgeCodimTwo} is a \texttt{Prop} (a definition) with no proof in the library. The \texttt{iff} states, for an abstract linear datum of codimension \(2\), that \path{general_fourfold} is equivalent to surjectivity of \(\mathrm{cl}\) onto the Hodge classes; neither side is proved. \\
 \end{longtable}}
 
-No declaration in the library proves the Hodge conjecture, Lefschetz \((1,1)\), hard Lefschetz, Beauville's or Deligne's theorem, or any monodromy statement. In the built version, \path{Hodge.HodgeConjecture.ungated_codim_two_false} refutes the ungated statement only for \(Z,V,N:\texttt{Type}\) (universe \(0\)); \path{Hodge.Release.ContainsTwoPlanes} is \path{Hodge.SpecialSextic.ClosedMembership.{0}}, pinned to universe \(0\); and \path{realClose_projectiveFourSpace}, \path{realClose_kleinQuadric}, \path{realClose_productOfPlanes} are definitions (data of type \path{RealClose}), so they carry no \texttt{\#print axioms} entry. None of the claims of the body depends on these.
+\textbf{Conditional release hypotheses (\texttt{Hodge/ConditionalRelease.lean}).} The repository states the Hodge statement in three formulations. For each one, this module names the surjectivity hypothesis under which the statement follows, proves the statement from that hypothesis, and records where the hypothesis is discharged and where it fails. The hypotheses are \texttt{Prop} definitions. They are not axioms and they are not proved for unspecified data.
 
-\textbf{The development contains no \texttt{sorry} and no user-declared axioms.} Every one of the 348 theorems and lemmas listed below depends only on Lean's standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} (or on none). The table is the verbatim output of \texttt{lake env lean AxiomAudit.lean} (\texttt{\#print axioms}) on the verified commit.
+\emph{1. Abstract \texttt{Datum} formulation.} For \texttt{D : Datum Z V N},
+\begin{quote}\raggedright
+\lpath{CycleClassSurjectiveOnHodge\ D} := \lpath{Function.Surjective\ (D.cl.codRestrict\ D.hodgeClasses\ D.cl\_isHodge)}.
+\end{quote}
+Conditional theorems: \lpath{hodgeConjecture\_of\_cycleClassSurjectiveOnHodge} proves \texttt{D.HodgeConjecture} from \lpath{CycleClassSurjectiveOnHodge\ D}, and \lpath{general\_fourfold\_of\_cycleClassSurjectiveOnHodge} proves \lpath{HodgeConjecture.general\_fourfold\ D\ hcodim} from it when \texttt{D.codim = 2}. General releases: \lpath{cycleClassSurjectiveOnHodge\_of\_section} (any datum with a \texttt{CycleSection}) and \lpath{cycleClassSurjectiveOnHodge\_of\_certified} (any datum whose \texttt{HodgeConjecture} is already proved). Concrete releases: \lpath{cycleClassSurjectiveOnHodge\_projectiveFourSpace}, \lpath{\_kleinQuadric}, \lpath{\_productOfPlanes}, \lpath{\_fermatTwoPlanes}, \lpath{\_specialSexticPlaneSpan} and \lpath{\_hassettPlaneSpan}, for the six named data \lpath{Classical.projectiveFourSpace}, \lpath{Classical.kleinQuadric}, \lpath{Classical.productOfPlanes}, \lpath{Fermat.twoPlanes}, \lpath{SpecialSextic.planeSpan} and \lpath{Hassett.planeSpan}. Each of these six data is defined with \texttt{cl := LinearMap.id} and \texttt{obstruction := 0}. The repository's vacuity audit (\texttt{docs/VACUITY\_AUDIT.md}) records that such data are identity shadows, so these releases hold for the formal data and are not geometric proofs of the Hodge conjecture for the varieties named by them. Counterexamples: \lpath{zeroCycleCounterexampleDatum} (\texttt{Z = PUnit}, \texttt{V =} \(\Q\), \texttt{N = PUnit}, \texttt{codim = 2}, \texttt{cl = 0}) fails the hypothesis (\lpath{not\_cycleClassSurjectiveOnHodge\_zeroCycleCounterexampleDatum}) and fails \texttt{HodgeConjecture} (\lpath{not\_hodgeConjecture\_zeroCycleCounterexampleDatum}); \lpath{not\_forall\_general\_fourfold} proves that \texttt{general\_fourfold} does not hold for every datum of codimension 2. So the hypothesis cannot be dropped for unspecified \texttt{Datum}, and the general statement as formalized over arbitrary \texttt{Datum} is false.
+
+\emph{2. Geometric cycle-class formulation.} For \texttt{G : GeometricCycleClassData n k},
+\begin{quote}\raggedright
+\lpath{CycleClassMapSurjectiveOnHodge\ G} := surjectivity of the corestriction of \lpath{cycleClassMap\ G} to \lpath{hodgeClasses\ G}.
+\end{quote}
+Conditional theorem: \lpath{geometricHodgeConjecture\_of\_cycleClassMapSurjectiveOnHodge}. Release: only on the degenerate package \lpath{trivialGeometricData\ n\ k}, whose carriers \texttt{CH}, \texttt{H\_sing}, \texttt{H\_coh} and \texttt{OffDiagonal} are all \texttt{PUnit} (\lpath{cycleClassMapSurjectiveOnHodge\_trivialGeometricData}, \lpath{geometricHodgeConjecture\_trivialGeometricData}). Counterexamples: \lpath{zeroCycleGeometricCounterexample\ n\ k} (\texttt{CH = PUnit}, \texttt{H\_sing = H\_coh =} \(\Q\), \texttt{fund = 0}) fails the hypothesis and the statement, and \lpath{not\_forall\_geometricHodgeConjecture} proves that the geometric statement does not hold for every \texttt{GeometricCycleClassData}.
+
+\emph{3. Clay formulation.}
+\begin{quote}\raggedright
+\lpath{OfAlgebraicSurjective} := \(\forall\) \texttt{X : Clay.SmoothComplexProjectiveFourfold}, \texttt{Function.Surjective (@Clay.ofAlgebraic X)}.
+\end{quote}
+Conditional theorem: \lpath{rationalHodgeCodimTwo\_of\_ofAlgebraicSurjective} proves \lpath{Clay.RationalHodgeCodimTwo} from \lpath{OfAlgebraicSurjective}. The Clay carriers and \texttt{Clay.ofAlgebraic} are \texttt{opaque} and have no elimination principles, so no non-trivial concrete release is given. The hypothesis is not discharged anywhere in the repository.
+
+All 21 declarations of \texttt{Hodge.ConditionalRelease} appear in the axiom table below, with standard axioms only. No declaration in this module proves the Clay Hodge conjecture, which remains open.
+
+No declaration in the library proves the Hodge conjecture, Lefschetz \((1,1)\), hard Lefschetz, Beauville's or Deligne's theorem, or any monodromy statement. In the built version, \lpath{Hodge.HodgeConjecture.ungated\_codim\_two\_false} refutes the ungated statement only for \(Z,V,N:\texttt{Type}\) (universe \(0\)); \lpath{Hodge.Release.ContainsTwoPlanes} is \path{Hodge.SpecialSextic.ClosedMembership.{0}}, pinned to universe \(0\); and \lpath{realClose\_projectiveFourSpace}, \lpath{realClose\_kleinQuadric}, \lpath{realClose\_productOfPlanes} are definitions (data of type \lpath{RealClose}), so they carry no \texttt{\#print axioms} entry. None of the claims of the body depends on these.
+
+\textbf{The development contains no \texttt{sorry} and no user-declared axioms.} Every one of the 782 declarations listed below depends only on Lean's standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} (or on none). The table is the verbatim output of \texttt{lake env lean AxiomAudit.lean} (\texttt{\#print axioms}) on the verified commit \texttt{9142f1a}.
 
 {\footnotesize
 \begin{longtable}{p{0.55\linewidth}p{0.38\linewidth}}
 \hline
 Lean declaration & \texttt{\#print axioms} \\
 \hline\endhead
-\path{Hodge.Attempt.Hypersurface.mk.inj} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.Hypersurface.mk.injEq} & \texttt{[propext]} \\
-\path{Hodge.Attempt.Hypersurface.mk.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.IntersectionInvariants.extra_class_mismatch} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Attempt.IntersectionInvariants.isolation_not_ambient} & \texttt{[propext]} \\
-\path{Hodge.Attempt.IntersectionInvariants.planeSelfIx_six} & \texttt{[propext]} \\
-\path{Hodge.Attempt.IntersectionInvariants.predicted_ambient_self} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Attempt.NamedSextic.namedSextic_eq_plane_combination} & \texttt{[propext]} \\
-\path{Hodge.Attempt.NamedSextic.namedSextic_mem_plane} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.Attempt.ParameterLocus.fermatLocus.inj} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.ParameterLocus.fermatLocus.injEq} & \texttt{[propext]} \\
-\path{Hodge.Attempt.ParameterLocus.fermatLocus.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.ParameterLocus.genericObstructedLocus.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.ParameterLocus.kleinQuadric.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.ParameterLocus.productOfPlanes.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.ParameterLocus.projectiveFourSpace.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.SpecialSexticMembership.F_factors} & \texttt{[propext]} \\
-\path{Hodge.Attempt.SpecialSexticMembership.F_mem_plane} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.Attempt.Tagged.mk.inj} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.Tagged.mk.injEq} & \texttt{[propext]} \\
-\path{Hodge.Attempt.Tagged.mk.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.Var.ofNat_toCtorIdx} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.Var.z0.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.Var.z1.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.Var.z2.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.Var.z3.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.Var.z4.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.Var.z5.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.carriesFermatRecipe.eq_1} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.fermat_pair_vanishing} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.Attempt.fermat_pair_with_remainder} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.Attempt.fermat_quartic_contains_Z1} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.Attempt.fourfold_complex_dim_eq_four} & \texttt{[propext]} \\
-\path{Hodge.Attempt.genericObstructedFourfold_codim} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Attempt.genericObstructedTag.eq_1} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.generic_tag_has_no_fermat_recipe} & \texttt{(no axioms)} \\
-\path{Hodge.Attempt.middle_cycle_codimension_is_two} & \texttt{[propext]} \\
-\path{Hodge.Attempt.middle_cycle_dim_eq_two} & \texttt{[propext]} \\
-\path{Hodge.Attempt.pair_vanishing} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.Attempt.pair_with_remainder} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.Attempt.recipe_is_not_global_constructor} & \texttt{(no axioms)} \\
-\path{Hodge.ChowData.mk.inj} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.ChowData.mk.injEq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.ChowData.mk.sizeOf_spec} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.P4Coord.ofNat_toCtorIdx} & \texttt{(no axioms)} \\
-\path{Hodge.Classical.P4Coord.x0.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Classical.P4Coord.x1.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Classical.P4Coord.x2.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Classical.P4Coord.x3.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Classical.P4Coord.x4.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Classical.P4Cycle.mk.inj} & \texttt{[propext]} \\
-\path{Hodge.Classical.P4Cycle.mk.injEq} & \texttt{[propext]} \\
-\path{Hodge.Classical.P4Cycle.mk.sizeOf_spec} & \texttt{[propext]} \\
-\path{Hodge.Classical.ProductCycle.mk.inj} & \texttt{[propext]} \\
-\path{Hodge.Classical.ProductCycle.mk.injEq} & \texttt{[propext]} \\
-\path{Hodge.Classical.ProductCycle.mk.sizeOf_spec} & \texttt{[propext]} \\
-\path{Hodge.Classical.classical_islands} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.constructP4_coeff} & \texttt{[propext]} \\
-\path{Hodge.Classical.constructP4_discharged} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.constructP4_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.constructProduct_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.construct_recovers} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.constructions_are_sections} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.expansion} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.instCycleConstructorProdRatKleinQuadric} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.instCycleConstructorProdRatProductOfPlanes} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.instCycleConstructorRatProjectiveFourSpace} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.kleinQuadric_hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.productOfPlanes_hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.projectiveFourSpace_hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Classical.sections_recover} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Clay.instNonemptyHdg2} & \texttt{(no axioms)} \\
-\path{Hodge.Clay.of_section_is_not_uniform} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Clay.skeleton_on_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.ContainerSeparation.Z_not_container} & \texttt{(no axioms)} \\
-\path{Hodge.ContainerSeparation.Z_uncomputed} & \texttt{(no axioms)} \\
-\path{Hodge.ContainerSeparation.gram_shadow_numeral} & \texttt{(no axioms)} \\
-\path{Hodge.ContainerSeparation.quintic_h31} & \texttt{(no axioms)} \\
-\path{Hodge.ContainerSeparation.sextic_R12} & \texttt{(no axioms)} \\
-\path{Hodge.ContainerSeparation.sextic_R18} & \texttt{(no axioms)} \\
-\path{Hodge.ContainerSeparation.sextic_R6} & \texttt{(no axioms)} \\
-\path{Hodge.ContainerSeparation.sextic_b4} & \texttt{(no axioms)} \\
-\path{Hodge.ContainerSeparation.sextic_h22} & \texttt{(no axioms)} \\
-\path{Hodge.ContainerSeparation.two_plane_shadow_det} & \texttt{(no axioms)} \\
-\path{Hodge.Cubic.ZuckerCubic.construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Cubic.construct_h2_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Cubic.hassettC8_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Cubic.hodge_of_zucker} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Cubic.instCycleConstructorOfZuckerCubic} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Cubic.no_universal_cubic_section} & \texttt{(no axioms)} \\
-\path{Hodge.Cubic.veryGeneral_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.CycleConstructor.construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.CycleSection.is_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Datum.algebraicClasses_le_hodgeClasses} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Datum.cl_isHodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Datum.hodgeClasses.eq_1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Datum.hodgeConjecture_codim_blind} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Datum.hodgeConjecture_of_generators} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Datum.hodgeConjecture_of_integral_generation} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Datum.mk.inj} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Datum.mk.injEq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Datum.mk.sizeOf_spec} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.DerivedSurfaces.NamedDerivedSurface.mk.inj} & \texttt{(no axioms)} \\
-\path{Hodge.DerivedSurfaces.NamedDerivedSurface.mk.injEq} & \texttt{[propext]} \\
-\path{Hodge.DerivedSurfaces.NamedDerivedSurface.mk.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.DerivedSurfaces.every_listed_host_is_a_fourfold} & \texttt{(no axioms)} \\
-\path{Hodge.DerivedSurfaces.every_listed_object_is_a_surface} & \texttt{(no axioms)} \\
-\path{Hodge.DerivedSurfaces.inventory_card} & \texttt{(no axioms)} \\
-\path{Hodge.DerivedSurfaces.residual_host_is_fourfold} & \texttt{(no axioms)} \\
-\path{Hodge.DerivedSurfaces.residual_is_surface} & \texttt{(no axioms)} \\
-\path{Hodge.DerivedSurfaces.residual_not_partner} & \texttt{(no axioms)} \\
-\path{Hodge.DimLeThree.construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Examples.instCycleConstructorRatTrivialObstruction} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Examples.not_every_codim_ge_two} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Examples.trivialObstruction_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Examples.zeroCycle.eq_1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Examples.zeroCycle_is_not_a_variety_sticker} & \texttt{(no axioms)} \\
-\path{Hodge.Examples.zeroCycle_not_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Fermat.Coord.ofNat_toCtorIdx} & \texttt{(no axioms)} \\
-\path{Hodge.Fermat.Coord.z0.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Fermat.Coord.z1.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Fermat.Coord.z2.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Fermat.Coord.z3.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Fermat.Coord.z4.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Fermat.Coord.z5.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Fermat.LinearPlane.mk.inj} & \texttt{(no axioms)} \\
-\path{Hodge.Fermat.LinearPlane.mk.injEq} & \texttt{[propext]} \\
-\path{Hodge.Fermat.LinearPlane.mk.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Fermat.Pairing.mk.inj} & \texttt{(no axioms)} \\
-\path{Hodge.Fermat.Pairing.mk.injEq} & \texttt{[propext]} \\
-\path{Hodge.Fermat.Pairing.mk.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Fermat.Z1_pairing} & \texttt{[propext]} \\
-\path{Hodge.Fermat.Z2_pairing} & \texttt{[propext]} \\
-\path{Hodge.Fermat.construct_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Fermat.contains_two_planes} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Fermat.fermatQuartic_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Fermat.twoPlanes_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.FermatQuintic.F5_eq_G} & \texttt{(no axioms)} \\
-\path{Hodge.FermatQuintic.G_not_euler_degree5} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.FermatQuintic.X_5_name_ne_T_F} & \texttt{(no axioms)} \\
-\path{Hodge.FermatQuintic.affine_cone_isolated_at_origin} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.FermatQuintic.b4_numeral} & \texttt{(no axioms)} \\
-\path{Hodge.FermatQuintic.canonical_degree} & \texttt{(no axioms)} \\
-\path{Hodge.FermatQuintic.euler_homogeneous} & \texttt{[propext]} \\
-\path{Hodge.FermatQuintic.h22_full_numeral} & \texttt{(no axioms)} \\
-\path{Hodge.FermatQuintic.h31_numeral} & \texttt{(no axioms)} \\
-\path{Hodge.FermatQuintic.h40_numeral} & \texttt{(no axioms)} \\
-\path{Hodge.FermatQuintic.jacobian_certificate} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.FermatQuintic.this_is_not_general_fourfold} & \texttt{(no axioms)} \\
-\path{Hodge.Geometry.Variety.hodgeConjecture_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.Variety.mk.inj} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.Variety.mk.injEq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.Variety.mk.sizeOf_spec} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.cycleClass_is_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.every_datum_wraps} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.kleinQuadric_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.onVarieties_false_on_Rat} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.productOfPlanes_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.projectiveFourSpace_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.wrap_data} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.wrapped} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Geometry.zeroGadget_not_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HardLefschetzComplement.construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Hassett.P5Coord.ofNat_toCtorIdx} & \texttt{(no axioms)} \\
-\path{Hodge.Hassett.P5Coord.x0.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Hassett.P5Coord.x1.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Hassett.P5Coord.x2.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Hassett.P5Coord.x3.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Hassett.P5Coord.x4.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Hassett.P5Coord.x5.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Hassett.construct_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Hassett.planeSpan_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.LefschetzTwoTwo_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.RealClose.mk.inj} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.RealClose.mk.injEq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.RealClose.mk.sizeOf_spec} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.classical_fourfolds} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.frohman_two_two_spans} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.frohman_two_two_spans_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.general_fourfold_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.general_fourfold_iff_clay} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.iff_nonempty_fibers} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.klein} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.living_skeleton} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.mem_algebraicClasses_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.named_fourfolds} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.nonempty_fiber_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.of_constructor} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.of_realClose} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.of_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.p4} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.product} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HodgeConjecture.ungated_codim_two_false} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.HostSplit.Z_uncomputed} & \texttt{(no axioms)} \\
-\path{Hodge.HostSplit.containers_differ} & \texttt{(no axioms)} \\
-\path{Hodge.HostSplit.quintic_b4} & \texttt{(no axioms)} \\
-\path{Hodge.HostSplit.quintic_h22} & \texttt{(no axioms)} \\
-\path{Hodge.HostSplit.quintic_h31} & \texttt{(no axioms)} \\
-\path{Hodge.HostSplit.sextic_b4} & \texttt{(no axioms)} \\
-\path{Hodge.HostSplit.sextic_h22} & \texttt{(no axioms)} \\
-\path{Hodge.HostSplit.sextic_length} & \texttt{(no axioms)} \\
-\path{Hodge.HostSplit.sextic_r12} & \texttt{(no axioms)} \\
-\path{Hodge.HostSplit.sextic_r18} & \texttt{(no axioms)} \\
-\path{Hodge.HostSplit.sextic_r6} & \texttt{(no axioms)} \\
-\path{Hodge.Integral.integral_unsolvable} & \texttt{[propext]} \\
-\path{Hodge.Integral.rational_does_not_imply_integral} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Integral.rational_solvable} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Islands.P4Coord.ofNat_toCtorIdx} & \texttt{(no axioms)} \\
-\path{Hodge.Islands.P4Coord.x0.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Islands.P4Coord.x1.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Islands.P4Coord.x2.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Islands.P4Coord.x3.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Islands.P4Coord.x4.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Islands.P4Cycle.mk.inj} & \texttt{[propext]} \\
-\path{Hodge.Islands.P4Cycle.mk.injEq} & \texttt{[propext]} \\
-\path{Hodge.Islands.P4Cycle.mk.sizeOf_spec} & \texttt{[propext]} \\
-\path{Hodge.Islands.ProductCycle.mk.inj} & \texttt{[propext]} \\
-\path{Hodge.Islands.ProductCycle.mk.injEq} & \texttt{[propext]} \\
-\path{Hodge.Islands.ProductCycle.mk.sizeOf_spec} & \texttt{[propext]} \\
-\path{Hodge.Islands.ProductSurface.P2TimesPt.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Islands.ProductSurface.lineTimesLine.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Islands.ProductSurface.ofNat_toCtorIdx} & \texttt{(no axioms)} \\
-\path{Hodge.Islands.ProductSurface.ptTimesP2.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Islands.constructP4_coeff} & \texttt{[propext]} \\
-\path{Hodge.Islands.constructP4_recovers} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Islands.constructProduct_coeff} & \texttt{[propext]} \\
-\path{Hodge.Islands.constructProduct_recovers} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Islands.constructQ_coeff} & \texttt{[propext]} \\
-\path{Hodge.Islands.constructQ_eq_initialize} & \texttt{[propext]} \\
-\path{Hodge.Islands.constructQ_recovers} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Islands.islands_construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.JacobianLength.HomogeneousCILength.dim_eq_pow} & \texttt{[propext]} \\
-\path{Hodge.JacobianLength.five_pow_six} & \texttt{[propext]} \\
-\path{Hodge.JacobianLength.length_num} & \texttt{[propext]} \\
-\path{Hodge.JacobianLength.length_num_of_hyps} & \texttt{[propext]} \\
-\path{Hodge.JacobianLength.this_is_not_general_fourfold} & \texttt{(no axioms)} \\
-\path{Hodge.Klein.Coord.ofNat_toCtorIdx} & \texttt{(no axioms)} \\
-\path{Hodge.Klein.Coord.p01.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Klein.Coord.p02.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Klein.Coord.p03.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Klein.Coord.p12.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Klein.Coord.p13.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Klein.Coord.p23.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Klein.FormalCycle.mk.inj} & \texttt{[propext]} \\
-\path{Hodge.Klein.FormalCycle.mk.injEq} & \texttt{[propext]} \\
-\path{Hodge.Klein.FormalCycle.mk.sizeOf_spec} & \texttt{[propext]} \\
-\path{Hodge.Klein.cycleOf_coeff} & \texttt{[propext]} \\
-\path{Hodge.Klein.cycleOf_construct} & \texttt{[propext]} \\
-\path{Hodge.Klein.expand} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Klein.ideals_cover} & \texttt{[propext]} \\
-\path{Hodge.Klein.ideals_disjoint} & \texttt{[propext]} \\
-\path{Hodge.Klein.pairing.eq_1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Klein.pairing_Pi} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Klein.pairing_Pi'} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Klein.pairing_cross} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Klein.pi'_on_quadric} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Klein.pi_on_quadric} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Klein.pluckerEval.eq_1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.LefschetzOneOne.construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.LefschetzOneOne.is_codim_one} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.NoShadow.fermat_certificate_is_not_chow} & \texttt{(no axioms)} \\
-\path{Hodge.NoShadow.shadow_ne_geometric_cl} & \texttt{(no axioms)} \\
-\path{Hodge.Release.NamedTerm.mk.inj} & \texttt{(no axioms)} \\
-\path{Hodge.Release.NamedTerm.mk.injEq} & \texttt{[propext]} \\
-\path{Hodge.Release.NamedTerm.mk.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Release.Status.closed.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Release.Status.ofNat_toCtorIdx} & \texttt{(no axioms)} \\
-\path{Hodge.Release.Status.open.sizeOf_spec} & \texttt{(no axioms)} \\
-\path{Hodge.Release.contains_two_planes} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.Release.inventory_uniform_count} & \texttt{(no axioms)} \\
-\path{Hodge.Release.named_host_shadows} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.Release.only_uniformConstruct_is_flagged} & \texttt{(no axioms)} \\
-\path{Hodge.Release.status_separation} & \texttt{(no axioms)} \\
-\path{Hodge.SexticModuli.dim_PGL6} & \texttt{(no axioms)} \\
-\path{Hodge.SexticModuli.eq_15625_of_eq_five_pow_six} & \texttt{(no axioms)} \\
-\path{Hodge.SexticModuli.equation_space_dim} & \texttt{(no axioms)} \\
-\path{Hodge.SexticModuli.fixed_plane_naive_dim} & \texttt{(no axioms)} \\
-\path{Hodge.SexticModuli.milnor_number} & \texttt{(no axioms)} \\
-\path{Hodge.SexticModuli.naive_git_dim} & \texttt{(no axioms)} \\
-\path{Hodge.SexticModuli.plane_restriction_monomials} & \texttt{(no axioms)} \\
-\path{Hodge.SexticModuli.sextic_monomials} & \texttt{(no axioms)} \\
-\path{Hodge.SpecialSextic.F_factors} & \texttt{[propext]} \\
-\path{Hodge.SpecialSextic.F_factors_minus1} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.SpecialSextic.F_mem_plane} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.SpecialSextic.F_mem_plane_minus1} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.SpecialSextic.Pi.eq_1} & \texttt{[propext]} \\
-\path{Hodge.SpecialSextic.S.eq_1} & \texttt{[propext]} \\
-\path{Hodge.SpecialSextic.S_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.affine_cone_isolated_at_origin} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.beta.eq_1} & \texttt{[propext]} \\
-\path{Hodge.SpecialSextic.beta_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.closed_membership} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.SpecialSextic.constructThree_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.construct_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.contains_two_planes} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.SpecialSextic.dF_dx0_formula} & \texttt{(no axioms)} \\
-\path{Hodge.SpecialSextic.dF_dx1_formula} & \texttt{(no axioms)} \\
-\path{Hodge.SpecialSextic.dF_dx2_formula} & \texttt{(no axioms)} \\
-\path{Hodge.SpecialSextic.dF_dx3_formula} & \texttt{(no axioms)} \\
-\path{Hodge.SpecialSextic.dF_dx4_formula} & \texttt{(no axioms)} \\
-\path{Hodge.SpecialSextic.dF_dx5_formula} & \texttt{(no axioms)} \\
-\path{Hodge.SpecialSextic.discriminant} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.euler_homogeneous} & \texttt{[propext]} \\
-\path{Hodge.SpecialSextic.five_pow_six} & \texttt{[propext]} \\
-\path{Hodge.SpecialSextic.gradPair_origin} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.gradient_only_origin} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.gram_det_numeral} & \texttt{(no axioms)} \\
-\path{Hodge.SpecialSextic.h2.eq_1} & \texttt{[propext]} \\
-\path{Hodge.SpecialSextic.head_plane_not_on_host} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.head_plane_point} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.hypersurface_contains_the_plane} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.SpecialSextic.hypersurface_contains_the_sign_plane} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.SpecialSextic.jacobian_lock_is_not_general_fourfold} & \texttt{(no axioms)} \\
-\path{Hodge.SpecialSextic.jacobian_vanishes_only_at_origin} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.pairing.eq_1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.pairing_Pi_Pi} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.pairing_Pi_S} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.pairing_S_S} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.pairing_beta_Pi} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.pairing_beta_S} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.pairing_beta_beta} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.pairing_beta_h2} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.pairing_h2_Pi} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.pairing_h2_S} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.pairing_h2_h2} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.planeSpan_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.planeSpan_identity_shadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.special_NL_sextic_coefficient_shadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.threeSpan_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSextic.threeSpan_identity_shadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.SpecialSexticMembership.F_factors} & \texttt{[propext]} \\
-\path{Hodge.SpecialSexticMembership.F_factors_minus1} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.SpecialSexticMembership.F_mem_plane} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.SpecialSexticMembership.F_mem_plane_minus1} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.SpecialSexticMembership.contains_two_planes} & \texttt{[propext, Quot.sound]} \\
-\path{Hodge.chow_not_shadow_name} & \texttt{(no axioms)} \\
-\path{Hodge.constructor_of_hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.hodgeConjecture_codim_one} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.hodgeConjecture_dim_le_three} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.hodgeConjecture_hardLefschetz} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.hodgeConjecture_of_constructor} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.instCycleConstructorOfCycleSection} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.instCycleConstructorOfDimLeThree} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.instCycleConstructorOfHardLefschetzComplement} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.instCycleConstructorOfLefschetzOneOne} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.instLefschetzOneOneRatK3Surface} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.k3Surface_codim} & \texttt{[propext, Classical.choice, Quot.sound]} \\
-\path{Hodge.k3Surface_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Attempt.Hypersurface.mk.inj} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.Hypersurface.mk.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.Attempt.Hypersurface.mk.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.IntersectionInvariants.extra\_class\_mismatch} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Attempt.IntersectionInvariants.isolation\_not\_ambient} & \texttt{[propext]} \\
+\lpath{Hodge.Attempt.IntersectionInvariants.planeSelfIx\_six} & \texttt{[propext]} \\
+\lpath{Hodge.Attempt.IntersectionInvariants.predicted\_ambient\_self} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Attempt.NamedSextic.namedSextic\_eq\_plane\_combination} & \texttt{[propext]} \\
+\lpath{Hodge.Attempt.NamedSextic.namedSextic\_mem\_plane} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.Attempt.ParameterLocus.fermatLocus.inj} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.ParameterLocus.fermatLocus.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.Attempt.ParameterLocus.fermatLocus.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.ParameterLocus.genericObstructedLocus.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.ParameterLocus.kleinQuadric.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.ParameterLocus.productOfPlanes.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.ParameterLocus.projectiveFourSpace.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.SpecialSexticMembership.F\_factors} & \texttt{[propext]} \\
+\lpath{Hodge.Attempt.SpecialSexticMembership.F\_mem\_plane} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.Attempt.Tagged.mk.inj} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.Tagged.mk.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.Attempt.Tagged.mk.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatPlanes.Var.ofNat\_toCtorIdx} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatPlanes.Var.z0.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatPlanes.Var.z1.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatPlanes.Var.z2.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatPlanes.Var.z3.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatPlanes.Var.z4.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatPlanes.Var.z5.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.carriesFermatRecipe.eq\_1} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.fermat\_pair\_vanishing} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.Attempt.fermat\_pair\_with\_remainder} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.Attempt.fermat\_quartic\_contains\_Z1} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.Attempt.fourfold\_complex\_dim\_eq\_four} & \texttt{[propext]} \\
+\lpath{Hodge.Attempt.genericObstructedFourfold\_codim} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Attempt.genericObstructedTag.eq\_1} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.generic\_tag\_has\_no\_fermat\_recipe} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.middle\_cycle\_codimension\_is\_two} & \texttt{[propext]} \\
+\lpath{Hodge.Attempt.middle\_cycle\_dim\_eq\_two} & \texttt{[propext]} \\
+\lpath{Hodge.FermatPlanes.pair\_vanishing} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.FermatPlanes.pair\_with\_remainder} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.Attempt.recipe\_is\_not\_global\_constructor} & \texttt{(no axioms)} \\
+\lpath{Hodge.ChowData.mk.inj} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChowData.mk.injEq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChowData.mk.sizeOf\_spec} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.P4Coord.ofNat\_toCtorIdx} & \texttt{(no axioms)} \\
+\lpath{Hodge.Classical.P4Coord.x0.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Classical.P4Coord.x1.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Classical.P4Coord.x2.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Classical.P4Coord.x3.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Classical.P4Coord.x4.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Classical.P4Cycle.mk.inj} & \texttt{[propext]} \\
+\lpath{Hodge.Classical.P4Cycle.mk.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.Classical.P4Cycle.mk.sizeOf\_spec} & \texttt{[propext]} \\
+\lpath{Hodge.Classical.ProductCycle.mk.inj} & \texttt{[propext]} \\
+\lpath{Hodge.Classical.ProductCycle.mk.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.Classical.ProductCycle.mk.sizeOf\_spec} & \texttt{[propext]} \\
+\lpath{Hodge.Classical.classical\_islands} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.constructP4\_coeff} & \texttt{[propext]} \\
+\lpath{Hodge.Classical.constructP4\_discharged} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.constructP4\_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.constructProduct\_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.construct\_recovers} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.constructions\_are\_sections} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.expansion} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.instCycleConstructorProdRatKleinQuadric} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.instCycleConstructorProdRatProductOfPlanes} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.instCycleConstructorRatProjectiveFourSpace} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.kleinQuadric\_hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.productOfPlanes\_hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.projectiveFourSpace\_hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Classical.sections\_recover} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Clay.instNonemptyHdg2} & \texttt{(no axioms)} \\
+\lpath{Hodge.Clay.of\_section\_is\_not\_uniform} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Clay.skeleton\_on\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ContainerSeparation.Z\_not\_container} & \texttt{(no axioms)} \\
+\lpath{Hodge.ContainerSeparation.Z\_bounds} & \texttt{(no axioms)} \\
+\lpath{Hodge.ContainerSeparation.Z\_status\_eq} & \texttt{(no axioms)} \\
+\lpath{Hodge.ContainerSeparation.gram\_shadow\_numeral} & \texttt{(no axioms)} \\
+\lpath{Hodge.ContainerSeparation.quintic\_h31} & \texttt{(no axioms)} \\
+\lpath{Hodge.ContainerSeparation.sextic\_R12} & \texttt{(no axioms)} \\
+\lpath{Hodge.ContainerSeparation.sextic\_R18} & \texttt{(no axioms)} \\
+\lpath{Hodge.ContainerSeparation.sextic\_R6} & \texttt{(no axioms)} \\
+\lpath{Hodge.ContainerSeparation.sextic\_b4} & \texttt{(no axioms)} \\
+\lpath{Hodge.ContainerSeparation.sextic\_h22} & \texttt{(no axioms)} \\
+\lpath{Hodge.ContainerSeparation.two\_plane\_shadow\_det} & \texttt{(no axioms)} \\
+\lpath{Hodge.Cubic.ZuckerCubic.construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Cubic.construct\_h2\_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Cubic.hassettC8\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Cubic.hodge\_of\_zucker} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Cubic.instCycleConstructorOfZuckerCubic} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Cubic.no\_universal\_cubic\_section} & \texttt{(no axioms)} \\
+\lpath{Hodge.Cubic.veryGeneral\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.CycleConstructor.construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.CycleSection.is\_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Datum.algebraicClasses\_le\_hodgeClasses} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Datum.cl\_isHodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Datum.hodgeClasses.eq\_1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Datum.hodgeConjecture\_codim\_blind} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Datum.hodgeConjecture\_of\_generators} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Datum.hodgeConjecture\_of\_integral\_generation} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Datum.mk.inj} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Datum.mk.injEq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Datum.mk.sizeOf\_spec} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.DerivedSurfaces.NamedDerivedSurface.mk.inj} & \texttt{(no axioms)} \\
+\lpath{Hodge.DerivedSurfaces.NamedDerivedSurface.mk.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.DerivedSurfaces.NamedDerivedSurface.mk.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.DerivedSurfaces.every\_listed\_host\_is\_a\_fourfold} & \texttt{(no axioms)} \\
+\lpath{Hodge.DerivedSurfaces.every\_listed\_object\_is\_a\_surface} & \texttt{(no axioms)} \\
+\lpath{Hodge.DerivedSurfaces.inventory\_card} & \texttt{(no axioms)} \\
+\lpath{Hodge.DerivedSurfaces.residual\_host\_is\_fourfold} & \texttt{(no axioms)} \\
+\lpath{Hodge.DerivedSurfaces.residual\_is\_surface} & \texttt{(no axioms)} \\
+\lpath{Hodge.DerivedSurfaces.residual\_not\_partner} & \texttt{(no axioms)} \\
+\lpath{Hodge.DimLeThree.construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Examples.instCycleConstructorRatTrivialObstruction} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Examples.not\_every\_codim\_ge\_two} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Examples.trivialObstruction\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Examples.zeroCycle.eq\_1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Examples.zeroCycle\_is\_not\_a\_variety\_sticker} & \texttt{(no axioms)} \\
+\lpath{Hodge.Examples.zeroCycle\_not\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Fermat.Coord.ofNat\_toCtorIdx} & \texttt{(no axioms)} \\
+\lpath{Hodge.Fermat.Coord.z0.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Fermat.Coord.z1.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Fermat.Coord.z2.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Fermat.Coord.z3.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Fermat.Coord.z4.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Fermat.Coord.z5.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Fermat.LinearPlane.mk.inj} & \texttt{(no axioms)} \\
+\lpath{Hodge.Fermat.LinearPlane.mk.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.Fermat.LinearPlane.mk.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Fermat.Pairing.mk.inj} & \texttt{(no axioms)} \\
+\lpath{Hodge.Fermat.Pairing.mk.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.Fermat.Pairing.mk.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Fermat.Z1\_pairing} & \texttt{[propext]} \\
+\lpath{Hodge.Fermat.Z2\_pairing} & \texttt{[propext]} \\
+\lpath{Hodge.Fermat.construct\_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Fermat.contains\_two\_planes} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Fermat.fermatQuartic\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Fermat.twoPlanes\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.FermatQuintic.F5\_eq\_G} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatQuintic.G\_not\_euler\_degree5} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.FermatQuintic.X\_5\_name\_ne\_T\_F} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatQuintic.affine\_cone\_isolated\_at\_origin} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.FermatQuintic.b4\_numeral} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatQuintic.canonical\_degree} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatQuintic.euler\_homogeneous} & \texttt{[propext]} \\
+\lpath{Hodge.FermatQuintic.h22\_full\_numeral} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatQuintic.h31\_numeral} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatQuintic.h40\_numeral} & \texttt{(no axioms)} \\
+\lpath{Hodge.FermatQuintic.jacobian\_certificate} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.FermatQuintic.this\_is\_not\_general\_fourfold} & \texttt{(no axioms)} \\
+\lpath{Hodge.Geometry.Variety.hodgeConjecture\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.Variety.mk.inj} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.Variety.mk.injEq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.Variety.mk.sizeOf\_spec} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.cycleClass\_is\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.every\_datum\_wraps} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.kleinQuadric\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.onVarieties\_false\_on\_Rat} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.productOfPlanes\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.projectiveFourSpace\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.wrap\_data} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.wrapped} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Geometry.zeroGadget\_not\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HardLefschetzComplement.construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Hassett.P5Coord.ofNat\_toCtorIdx} & \texttt{(no axioms)} \\
+\lpath{Hodge.Hassett.P5Coord.x0.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Hassett.P5Coord.x1.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Hassett.P5Coord.x2.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Hassett.P5Coord.x3.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Hassett.P5Coord.x4.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Hassett.P5Coord.x5.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Hassett.construct\_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Hassett.planeSpan\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.LefschetzTwoTwo\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.RealClose.mk.inj} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.RealClose.mk.injEq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.RealClose.mk.sizeOf\_spec} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.classical\_fourfolds} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.frohman\_two\_two\_spans} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.frohman\_two\_two\_spans\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.general\_fourfold\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.general\_fourfold\_iff\_clay} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.iff\_nonempty\_fibers} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.klein} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.living\_skeleton} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.mem\_algebraicClasses\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.named\_fourfolds} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.nonempty\_fiber\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.of\_constructor} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.of\_realClose} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.of\_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.p4} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.product} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.ungated\_codim\_two\_false} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HodgeConjecture.zeroCycleLift\_not\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HostSplit.Z\_bounds} & \texttt{(no axioms)} \\
+\lpath{Hodge.HostSplit.Z\_status\_eq} & \texttt{(no axioms)} \\
+\lpath{Hodge.HostSplit.containers\_differ} & \texttt{(no axioms)} \\
+\lpath{Hodge.HostSplit.quintic\_b4} & \texttt{(no axioms)} \\
+\lpath{Hodge.HostSplit.quintic\_h22} & \texttt{(no axioms)} \\
+\lpath{Hodge.HostSplit.quintic\_h31} & \texttt{(no axioms)} \\
+\lpath{Hodge.HostSplit.sextic\_b4} & \texttt{(no axioms)} \\
+\lpath{Hodge.HostSplit.sextic\_h22} & \texttt{(no axioms)} \\
+\lpath{Hodge.HostSplit.sextic\_length} & \texttt{(no axioms)} \\
+\lpath{Hodge.HostSplit.sextic\_r12} & \texttt{(no axioms)} \\
+\lpath{Hodge.HostSplit.sextic\_r18} & \texttt{(no axioms)} \\
+\lpath{Hodge.HostSplit.sextic\_r6} & \texttt{(no axioms)} \\
+\lpath{Hodge.Integral.integral\_unsolvable} & \texttt{[propext]} \\
+\lpath{Hodge.Integral.rational\_does\_not\_imply\_integral} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Integral.rational\_solvable} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Islands.P4Coord.ofNat\_toCtorIdx} & \texttt{(no axioms)} \\
+\lpath{Hodge.Islands.P4Coord.x0.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Islands.P4Coord.x1.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Islands.P4Coord.x2.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Islands.P4Coord.x3.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Islands.P4Coord.x4.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Islands.P4Cycle.mk.inj} & \texttt{[propext]} \\
+\lpath{Hodge.Islands.P4Cycle.mk.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.Islands.P4Cycle.mk.sizeOf\_spec} & \texttt{[propext]} \\
+\lpath{Hodge.Islands.ProductCycle.mk.inj} & \texttt{[propext]} \\
+\lpath{Hodge.Islands.ProductCycle.mk.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.Islands.ProductCycle.mk.sizeOf\_spec} & \texttt{[propext]} \\
+\lpath{Hodge.Islands.ProductSurface.P2TimesPt.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Islands.ProductSurface.lineTimesLine.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Islands.ProductSurface.ofNat\_toCtorIdx} & \texttt{(no axioms)} \\
+\lpath{Hodge.Islands.ProductSurface.ptTimesP2.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Islands.constructP4\_coeff} & \texttt{[propext]} \\
+\lpath{Hodge.Islands.constructP4\_recovers} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Islands.constructProduct\_coeff} & \texttt{[propext]} \\
+\lpath{Hodge.Islands.constructProduct\_recovers} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Islands.constructQ\_coeff} & \texttt{[propext]} \\
+\lpath{Hodge.Islands.constructQ\_eq\_initialize} & \texttt{[propext]} \\
+\lpath{Hodge.Islands.constructQ\_recovers} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Islands.islands\_construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.JacobianLength.HomogeneousCILength.dim\_eq\_pow} & \texttt{[propext]} \\
+\lpath{Hodge.JacobianLength.five\_pow\_six} & \texttt{[propext]} \\
+\lpath{Hodge.JacobianLength.length\_num} & \texttt{[propext]} \\
+\lpath{Hodge.JacobianLength.length\_num\_of\_hyps} & \texttt{[propext]} \\
+\lpath{Hodge.JacobianLength.this\_is\_not\_general\_fourfold} & \texttt{(no axioms)} \\
+\lpath{Hodge.Klein.Coord.ofNat\_toCtorIdx} & \texttt{(no axioms)} \\
+\lpath{Hodge.Klein.Coord.p01.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Klein.Coord.p02.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Klein.Coord.p03.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Klein.Coord.p12.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Klein.Coord.p13.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Klein.Coord.p23.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Klein.FormalCycle.mk.inj} & \texttt{[propext]} \\
+\lpath{Hodge.Klein.FormalCycle.mk.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.Klein.FormalCycle.mk.sizeOf\_spec} & \texttt{[propext]} \\
+\lpath{Hodge.Klein.cycleOf\_coeff} & \texttt{[propext]} \\
+\lpath{Hodge.Klein.cycleOf\_construct} & \texttt{[propext]} \\
+\lpath{Hodge.Klein.expand} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Klein.ideals\_cover} & \texttt{[propext]} \\
+\lpath{Hodge.Klein.ideals\_disjoint} & \texttt{[propext]} \\
+\lpath{Hodge.Klein.pairing.eq\_1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Klein.pairing\_Pi} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Klein.pairing\_Pi'} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Klein.pairing\_cross} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Klein.pi'\_on\_quadric} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Klein.pi\_on\_quadric} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Klein.pluckerEval.eq\_1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.LefschetzOneOne.construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.LefschetzOneOne.is\_codim\_one} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.NoShadow.fermat\_certificate\_is\_not\_chow} & \texttt{(no axioms)} \\
+\lpath{Hodge.NoShadow.shadow\_ne\_geometric\_cl} & \texttt{(no axioms)} \\
+\lpath{Hodge.Release.NamedTerm.mk.inj} & \texttt{(no axioms)} \\
+\lpath{Hodge.Release.NamedTerm.mk.injEq} & \texttt{[propext]} \\
+\lpath{Hodge.Release.NamedTerm.mk.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Release.Status.closed.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Release.Status.ofNat\_toCtorIdx} & \texttt{(no axioms)} \\
+\lpath{Hodge.Release.Status.open.sizeOf\_spec} & \texttt{(no axioms)} \\
+\lpath{Hodge.Release.contains\_two\_planes} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.Release.inventory\_uniform\_count} & \texttt{(no axioms)} \\
+\lpath{Hodge.Release.named\_host\_shadows} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Release.only\_uniformConstruct\_is\_flagged} & \texttt{(no axioms)} \\
+\lpath{Hodge.Release.status\_separation} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticModuli.dim\_PGL6} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticModuli.eq\_15625\_of\_eq\_five\_pow\_six} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticModuli.equation\_space\_dim} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticModuli.fixed\_plane\_naive\_dim} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticModuli.milnor\_number} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticModuli.naive\_git\_dim} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticModuli.plane\_restriction\_monomials} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticModuli.sextic\_monomials} & \texttt{(no axioms)} \\
+\lpath{Hodge.SpecialSextic.F\_factors} & \texttt{[propext]} \\
+\lpath{Hodge.SpecialSextic.F\_factors\_minus1} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.F\_mem\_plane} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.F\_mem\_plane\_minus1} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.Pi.eq\_1} & \texttt{[propext]} \\
+\lpath{Hodge.SpecialSextic.S.eq\_1} & \texttt{[propext]} \\
+\lpath{Hodge.SpecialSextic.S\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.affine\_cone\_isolated\_at\_origin} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.beta.eq\_1} & \texttt{[propext]} \\
+\lpath{Hodge.SpecialSextic.beta\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.closed\_membership} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.constructThree\_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.construct\_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.contains\_two\_planes} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.dF\_dx0\_formula} & \texttt{(no axioms)} \\
+\lpath{Hodge.SpecialSextic.dF\_dx1\_formula} & \texttt{(no axioms)} \\
+\lpath{Hodge.SpecialSextic.dF\_dx2\_formula} & \texttt{(no axioms)} \\
+\lpath{Hodge.SpecialSextic.dF\_dx3\_formula} & \texttt{(no axioms)} \\
+\lpath{Hodge.SpecialSextic.dF\_dx4\_formula} & \texttt{(no axioms)} \\
+\lpath{Hodge.SpecialSextic.dF\_dx5\_formula} & \texttt{(no axioms)} \\
+\lpath{Hodge.SpecialSextic.discriminant} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.euler\_homogeneous} & \texttt{[propext]} \\
+\lpath{Hodge.SpecialSextic.five\_pow\_six} & \texttt{[propext]} \\
+\lpath{Hodge.SpecialSextic.gradPair\_origin} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.gradient\_only\_origin} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.gram\_det\_numeral} & \texttt{(no axioms)} \\
+\lpath{Hodge.SpecialSextic.h2.eq\_1} & \texttt{[propext]} \\
+\lpath{Hodge.SpecialSextic.head\_plane\_not\_on\_host} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.head\_plane\_point} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.hypersurface\_contains\_the\_plane} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.hypersurface\_contains\_the\_sign\_plane} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.jacobian\_lock\_is\_not\_general\_fourfold} & \texttt{(no axioms)} \\
+\lpath{Hodge.SpecialSextic.jacobian\_vanishes\_only\_at\_origin} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.pairing.eq\_1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.pairing\_Pi\_Pi} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.pairing\_Pi\_S} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.pairing\_S\_S} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.pairing\_beta\_Pi} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.pairing\_beta\_S} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.pairing\_beta\_beta} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.pairing\_beta\_h2} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.pairing\_h2\_Pi} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.pairing\_h2\_S} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.pairing\_h2\_h2} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.planeSpan\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.planeSpan\_identity\_shadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.special\_NL\_sextic\_coefficient\_shadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.threeSpan\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSextic.threeSpan\_identity\_shadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SpecialSexticMembership.F\_factors} & \texttt{[propext]} \\
+\lpath{Hodge.SpecialSexticMembership.F\_factors\_minus1} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SpecialSexticMembership.F\_mem\_plane} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SpecialSexticMembership.F\_mem\_plane\_minus1} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SpecialSexticMembership.contains\_two\_planes} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.chow\_not\_shadow\_name} & \texttt{(no axioms)} \\
+\lpath{Hodge.constructor\_of\_hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.hodgeConjecture\_codim\_one} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.hodgeConjecture\_dim\_le\_three} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.hodgeConjecture\_hardLefschetz} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.hodgeConjecture\_of\_constructor} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.instCycleConstructorOfCycleSection} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.instCycleConstructorOfDimLeThree} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.instCycleConstructorOfHardLefschetzComplement} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.instCycleConstructorOfLefschetzOneOne} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.instLefschetzOneOneRatK3Surface} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.k3Surface\_codim} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.k3Surface\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.FermatCubicHost.F\_isHomogeneous} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.FermatCubicHost.smooth} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.FermatCubicHost.cubic\_primitive\_hodge} & \texttt{[propext]} \\
+\lpath{Hodge.FermatCubicHost.sextic\_primitive\_hodge} & \texttt{[propext]} \\
+\lpath{Hodge.QuinticHost.G\_isHomogeneous} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.QuinticHost.pderiv\_G} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.QuinticHost.smooth} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.QuinticHost.quintic\_series} & \texttt{[propext]} \\
+\lpath{Hodge.QuinticHost.quintic\_primitive\_hodge} & \texttt{[propext]} \\
+\lpath{Hodge.QuinticHost.quintic\_h40\_zero} & \texttt{(no axioms)} \\
+\lpath{Hodge.QuinticHost.quintic\_h31\_ne\_zero} & \texttt{[propext]} \\
+\lpath{Hodge.DeformedQuinticHost.G\_isHomogeneous} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.DeformedQuinticHost.singular\_at\_p} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.DeformedQuinticHost.not\_smooth} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.DworkQuinticPsi2.G\_isHomogeneous} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.DworkQuinticPsi2.eval\_pderiv} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.DworkQuinticPsi2.smooth} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.DworkQuinticPsi2.psi\_not\_root} & \texttt{[propext]} \\
+\lpath{Hodge.DworkQuinticPsi2.dwork\_primitive\_hodge} & \texttt{[propext]} \\
+\lpath{Hodge.SexticCombinatorics.f\_facPt} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.standard\_plane\_on\_X} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.card\_standard\_labels} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.diagonal\_plane\_on\_X} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.twisted\_pair\_vanishes} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.gram8\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.H8\_mul\_self} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.M8\_mul\_H8} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.det\_ne\_zero\_of\_mul\_self} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.det\_of\_mul\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.det\_H8\_ne\_zero} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.prod\_eig} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.det\_M8} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.det\_gram8} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.rank\_map\_of\_det\_ne\_zero} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.rank\_gram8} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.milnorBasis\_length} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticCombinatorics.chr\_injective} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticCombinatorics.valid\_iff} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SexticCombinatorics.valid\_inverse} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticCombinatorics.primitive\_hodge\_numbers} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticCombinatorics.units30\_spec} & \texttt{[propext]} \\
+\lpath{Hodge.SexticCombinatorics.rational\_hodge\_dim} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticCombinatorics.rational\_hodge\_orbits} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticCombinatorics.gap\_660} & \texttt{[propext]} \\
+\lpath{Hodge.SexticCombinatorics.split\_425} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticCombinatorics.split\_360} & \texttt{[propext]} \\
+\lpath{Hodge.SexticCombinatorics.split\_orbits} & \texttt{[propext]} \\
+\lpath{Hodge.SexticCombinatorics.none\_unclassified} & \texttt{[propext]} \\
+\lpath{Hodge.SexticCertificates.gb\_in\_J} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCertificates.J\_in\_gb} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCertificates.spoly\_12} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCertificates.spoly\_13} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCertificates.spoly\_23} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.SexticCertificates.std\_card} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticCertificates.std\_bounded} & \texttt{(no axioms)} \\
+\lpath{Hodge.SexticCertificates.twist\_action} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SexticCertificates.mu\_action} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.SexticCertificates.eta\_action} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.ExplicitCurve.section\_identity} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.ExplicitCurve.cone\_on\_X} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.ExplicitCurve.rel\_h5} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ExplicitCurve.rel\_h4} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ExplicitCurve.rel\_h3} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ExplicitCurve.rel\_h2} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ExplicitCurve.rel\_h1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ExplicitCurve.rel\_h0} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.FermatCubicHost.primHodge\_of\_negative\_degree} & \texttt{[propext]} \\
+\lpath{Hodge.QuinticHost.quintic\_primHodge\_h40\_zero} & \texttt{[propext]} \\
+\lpath{Hodge.QuinticHost.quintic\_primHodge\_h04\_zero} & \texttt{[propext]} \\
+\lpath{Hodge.FermatPlanes.C\_pow\_four\_eq\_neg\_one} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.FermatPlanes.fermatQuartic\_factors} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.FermatPlanes.fermatQuartic\_mem\_surfaceZ1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.finrank\_rationalPoints\_le} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.two\_le\_finrank\_of\_gram} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.chainSextic\_isHomogeneous} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.pderiv\_chainSextic\_low} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.pderiv\_chainSextic\_high} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.stdPairs\_card} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.stdTriples12\_card} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.pair\_mem\_span} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.pair\_relations} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.mk\_monomial\_mem} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.jacobianDeg12\_finrank\_le} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.one\_add\_six\_mul\_inverse} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.planeSelfIntersection\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.gram\_det\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.rho\_le\_1752} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.two\_le\_rho} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRank.rho\_bounds} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.hodgeChars\_card} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.orbit\_subset} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.cubeAll\_spec} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.orbitCheck} & \texttt{(no axioms)} \\
+\lpath{Hodge.ChainSexticRho.hodgeOrbitCheck} & \texttt{(no axioms)} \\
+\lpath{Hodge.ChainSexticRho.repCheck} & \texttt{(no axioms)} \\
+\lpath{Hodge.ChainSexticRho.act\_mem\_cube} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.mem\_primChars} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.mem\_reps} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.mem\_orbit} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.sumBelow\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.hodgeSet\_card} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.hodgeChars\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.mem\_hodgeReps} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.mem\_type22} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.rationalHodge\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.hodgeChars\_subset} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.gc} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.finrank\_cx} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.cx\_span\_singleton} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.finrank\_biSup\_of\_indep} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.ChainSexticCharacterBridge.W\_le\_hdg\_of\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.ChainSexticCharacterBridge.hodge\_of\_W\_le\_hdg} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.ChainSexticCharacterBridge.hdg\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.ChainSexticCharacterBridge.cx\_hdg\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.ChainSexticCharacterBridge.rho\_eq\_786} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticRho.ChainSexticCharacterBridge.rho\_bounds\_and\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.linearIndependent\_of\_gram\_det\_ne\_zero} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.finrank\_span\_of\_gram\_det\_ne\_zero} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.det\_of\_LU} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.Klein.plucker\_smooth} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.Klein.pi\_pi'\_disjoint} & \texttt{[propext]} \\
+\lpath{Hodge.AlgebraicSpanChecks.Klein.h2\_section\_splits} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.Klein.rhoPlane\_on\_quadric} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.Klein.rhoPlanes\_meet\_in\_point} & \texttt{[propext]} \\
+\lpath{Hodge.AlgebraicSpanChecks.Klein.gram\_det} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.Klein.degree\_checks} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ProductOfPlanes.gram\_det} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ProductOfPlanes.segre\_degree} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.PlaneInHypersurface.inverse\_mod\_h3} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.PlaneInHypersurface.chern\_product} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.PlaneInHypersurface.selfIx\_values} & \texttt{[propext]} \\
+\lpath{Hodge.AlgebraicSpanChecks.PlaneInHypersurface.lineMeetIx\_values} & \texttt{(no axioms)} \\
+\lpath{Hodge.AlgebraicSpanChecks.HassettC8.cubic\_mem\_plane} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.HassettC8.gram\_det} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.FermatQuartic.fermatQuartic\_mem\_surfaceZ2} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.FermatQuartic.exists\_root} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.FermatQuartic.two\_planes\_exist} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.FermatQuintic.quintic\_mem\_plane} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.block\_term\_factor} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.F\_mem\_diagPlane} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.diagPlane\_false} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.diagPlane\_true} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.block\_differ} & \texttt{[propext]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.pi\_piMinus1\_disjoint} & \texttt{[propext]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.residual\_factor} & \texttt{[propext]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.residual\_split} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.coordinate\_planes} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.no\_coordinate\_P3} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.F\_cast} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.gram2\_det} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.gram3\_det} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.gram8Z\_rule} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.gram8\_eq\_cast} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.L8\_mul\_U8} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.L8\_lower} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.U8\_upper} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.L8\_diag} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.U8\_diag} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.gram8\_det} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.L9\_mul\_U9} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.L9\_lower} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.U9\_upper} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.L9\_diag} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.U9\_diag} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.gram9\_det} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.rank\_nine} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.ChainSextic.rank\_three} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.klein\_rank\_two} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.productOfPlanes\_rank\_three} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.hassettC8\_rank\_two} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.AlgebraicSpanChecks.rank\_nine\_nonvacuous} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.idShadow\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.idShadow\_hodgeClasses} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.idShadow\_algebraicClasses} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.shadow\_rank\_2606\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.p4\_is\_idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.klein\_is\_idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.product\_is\_idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.fermatQuartic\_is\_idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.fermatTwoPlanes\_is\_idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.hassett\_is\_idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.veryGeneralCubic\_is\_idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.sexticPlaneSpan\_is\_idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.sexticThreeSpan\_is\_idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.k3\_is\_idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.trivialObstruction\_is\_idShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.distinct\_hosts\_are\_equal} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.namedFourfolds\_unfolds} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.klein\_section\_is\_id} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.cycleConstructor\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.lefschetzOneOne\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.hardLefschetzComplement\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.dimLeThree\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.zuckerCubic\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.isCubicFourfold\_any} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.dimLeThree\_on\_p4} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.zuckerCubic\_on\_klein} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.hardLefschetz\_on\_product} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.partialsRegular\_trivial} & \texttt{(no axioms)} \\
+\lpath{Hodge.VacuityAudit.homogeneousCILength\_trivial} & \texttt{[propext]} \\
+\lpath{Hodge.VacuityAudit.geometricCycleClassDischarged\_iff\_false} & \texttt{(no axioms)} \\
+\lpath{Hodge.VacuityAudit.ClayShape} & \texttt{(no axioms)} \\
+\lpath{Hodge.VacuityAudit.clay\_is\_shape} & \texttt{[Classical.choice]} \\
+\lpath{Hodge.VacuityAudit.clayShape\_true} & \texttt{(no axioms)} \\
+\lpath{Hodge.VacuityAudit.clayShape\_false} & \texttt{(no axioms)} \\
+\lpath{Hodge.VacuityAudit.true\_typed\_theorems} & \texttt{(no axioms)} \\
+\lpath{Hodge.VacuityAudit.numeral\_placeholders} & \texttt{(no axioms)} \\
+\lpath{Hodge.VacuityAudit.length\_num\_of\_hyps\_unconditional} & \texttt{[propext]} \\
+\lpath{Hodge.VacuityAudit.chowData\_id} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.chowData\_id\_cycleClass} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.zeroCycle\_all\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.zeroCycle\_none\_algebraic} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.any\_datum\_labelled\_P4} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.VacuityAudit.zeroGadget\_is\_label} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.SpanBridge.hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.named\_span\_le\_algebraic} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.SpanBridge.ofHodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.p4\_hodge\_of\_planeSpan} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.klein\_hodge\_of\_schubertSpan} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.product\_hodge\_of\_kunnethSpan} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.kleinModelBridge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.zeroKlein} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.zeroKlein\_not\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.zeroKlein\_no\_bridge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.p4\_identityShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.klein\_identityShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.product\_identityShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.fermatTwoPlanes\_identityShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.fermatQuartic\_identityShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.hassett\_identityShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.veryGeneralCubic\_identityShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.sexticPlaneSpan\_identityShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.sexticThreeSpan\_identityShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.k3\_identityShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.trivialObstruction\_identityShadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.namedFourfolds\_identityShadows} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.zeroDatum\_refutes\_interface} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.classical\_identityShadows} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.classicalFourfolds\_identityShadows} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.zeroDatum\_refutes\_labelled\_interface} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.zeroDatum\_refutes\_codim\_two\_interface} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_1\_projectiveFourSpace\_hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_2\_p4} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_3\_projectiveFourSpace\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_4\_kleinQuadric\_hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_5\_klein} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_6\_kleinQuadric\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_7\_productOfPlanes\_hodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_8\_product} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_9\_productOfPlanes\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_10\_twoPlanes\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_11\_fermatQuartic\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_12\_planeSpan\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_13\_hassettC8\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_14\_veryGeneral\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_15\_planeSpan\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_16\_special\_NL\_sextic\_coefficient\_shadow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_17\_threeSpan\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_18\_k3Surface\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_19\_trivialObstruction\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_20\_named\_fourfolds} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_21\_frohman\_two\_two\_spans} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_22\_classical\_fourfolds} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_23\_classical\_islands} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_24\_islands\_construct} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_25\_not\_every\_codim\_ge\_two} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_26\_onVarieties\_false\_on\_Rat} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.HonestHosts.Legacy.legacy\_27\_ungated\_codim\_two\_false} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.jacGens} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.monIdeal} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.X\_pow\_mem} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.jacobianIdeal\_le} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.witness} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.witness\_degree} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.witness\_not\_mem} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.witness\_class\_ne\_zero} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.witness\_class\_mem} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.one\_le\_finrank\_jacobianDeg12} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.finrank\_modelH} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.gram} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.modelPairing} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.hodgeBridge\_model} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.hodgeBridge\_nonempty} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.model\_rho} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.rho\_not\_automatic} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.count\_type22} & \texttt{(no axioms)} \\
+\lpath{Hodge.ChainSexticBridgeAudit.type22\_card} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.characterBridge\_h22} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticBridgeAudit.characterBridge\_forces\_R12} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Attempt.VacuityAudit.genericObstructed\_eq\_zeroCycle} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.Attempt.VacuityAudit.fermatRecipe\_is\_tag} & \texttt{[propext]} \\
+\lpath{Hodge.Attempt.VacuityAudit.isProjectiveFourfold\_by\_fiat} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.VacuityAudit.globalClay\_is\_shape} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.VacuityAudit.forall\_shape\_true\_false} & \texttt{(no axioms)} \\
+\lpath{Hodge.ChainSexticR12.pnf} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.pnf\_rel1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.pnf\_rel2} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.pnf\_std} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.nf} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.normalForm} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.normalForm\_monomial} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.mon\_mul\_X\_pow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.pd\_low} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.pd\_high} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.g0} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.g3} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.g1} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.g4} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.g2} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.g5} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.normalForm\_mul\_low} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.normalForm\_mul\_high} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.normalForm\_mul\_pderiv} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.normalForm\_jacobianIdeal} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.Triple} & \texttt{(no axioms)} \\
+\lpath{Hodge.ChainSexticR12.dt} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.prod\_X\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.dt\_apply} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.dt\_injective} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.dt\_degree} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.stdMonomial\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.stdTriples} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.stdTriples\_card} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.stdTriples12\_subset} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.normalForm\_std} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.stdMonomial\_linearIndependent\_of\_subset} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.stdMonomial\_linearIndependent} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.stdMonomial\_linearIndependent\_all} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.stdMonomial\_mem} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.jacobianDeg12\_le\_span} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.jacobianDeg12\_eq\_span} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.jacobianDeg12\_finrank\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.le\_finrank\_jacobianDeg12} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.jacobianDeg12\_basis} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.jacobianDeg12\_basis\_apply} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.normalForm\_x0\_pow\_five} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.normalForm\_x0\_four\_x3} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.jacobianIdeal\_ne\_top} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.stdMonomial\_ne\_zero} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12.nonstd\_eq\_neg\_six} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12Bridge.griffiths\_iff} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12Bridge.hodgeBridge\_h22} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12Bridge.r\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12Bridge.model\_rho\_eq} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12Bridge.characterBridge\_R12\_obstruction\_discharged} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12Bridge.characterBridge\_griffiths\_agree} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticR12Bridge.griffiths\_not\_automatic} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.units\_mul\_mem} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.units\_inv} & \texttt{(no axioms)} \\
+\lpath{Hodge.ChainSexticCore.one\_mem\_units} & \texttt{[propext, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.mul\_mod\_assoc30} & \texttt{[propext]} \\
+\lpath{Hodge.ChainSexticCore.act\_act} & \texttt{[propext]} \\
+\lpath{Hodge.ChainSexticCore.act\_one} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.act\_injOn} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.orbit\_subset\_cube} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.self\_mem\_orbit} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.act\_mem\_orbit} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.orbit\_eq\_of\_mem} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.code\_inj} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.rep\_le} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.reps\_eq\_of\_mem\_orbit} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.coverCheck} & \texttt{(no axioms)} \\
+\lpath{Hodge.ChainSexticCore.mem\_orbit\_rep} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.primChars\_subset\_biUnion} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.type22\_subset\_primChars} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.disjoint\_biSup\_of\_disjoint} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.biSup\_inf\_biSup} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.rationalPoints\_cx} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.eq\_zero\_of\_tmul\_eq\_zero} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.cx\_span} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.ChainSexticCharacterCore.orbit\_simple} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.ChainSexticCharacterCore.hdg\_split} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.ChainSexticCharacterCore.rho\_eq\_786} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.conjMap\_one\_tmul} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.map\_biSup\_le} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.interImages\_units\_eq\_empty} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.rationalPoints\_eq\_bot\_of\_conj} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.ChainSexticCharacterGalois.galois\_min} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCore.ChainSexticCharacterGalois.rho\_eq\_786} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.card\_cube} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.card\_idx} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.finrank\_modelH} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.finrank\_denseH} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.finrank\_eq\_of\_equivDense} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.poly8Z\_irreducible} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.alpha\_pow\_independent} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.gen\_linearIndependent} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.eigen\_indep} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.model\_galois\_min} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.model\_W\_complex} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.model\_griffiths} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.characterCore\_model\_rho} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.characterCore\_dense\_rho} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.characterCore\_model\_finrank} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ChainSexticCharacterModel.characterCore\_dense\_finrank} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.GeometricCycleClass.cycleClassMap} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.GeometricCycleClass.algebraic\_le\_hodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.GeometricCycleClass.hodgeConjecture\_iff\_hasSection} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{OpenCase.extraRational22\_iff\_forall\_extraAlgebraic} & \texttt{(no axioms)} \\
+\lpath{OpenCase.noCycleFourfold} & \texttt{(no axioms)} \\
+\lpath{OpenCase.idFourfold} & \texttt{(no axioms)} \\
+\lpath{OpenCase.instNonemptyFourfold} & \texttt{(no axioms)} \\
+\lpath{OpenCase.noCycleFourfold\_hasExtra} & \texttt{(no axioms)} \\
+\lpath{OpenCase.idFourfold\_hasExtra} & \texttt{(no axioms)} \\
+\lpath{OpenCase.noCycleFourfold\_not\_extraAlgebraic} & \texttt{(no axioms)} \\
+\lpath{OpenCase.idFourfold\_extraAlgebraic} & \texttt{(no axioms)} \\
+\lpath{OpenCase.extraAlgebraic\_nonvacuous} & \texttt{(no axioms)} \\
+\lpath{OpenCase.not\_extraRational22} & \texttt{(no axioms)} \\
+\lpath{Hodge.Attempt.not\_globalFermatRecipeConstructor} & \texttt{(no axioms)} \\
+\lpath{Hodge.ConditionalRelease.hodgeConjecture\_of\_cycleClassSurjectiveOnHodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.general\_fourfold\_of\_cycleClassSurjectiveOnHodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge\_of\_section} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge\_of\_certified} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge\_projectiveFourSpace} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge\_kleinQuadric} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge\_productOfPlanes} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge\_fermatTwoPlanes} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge\_specialSexticPlaneSpan} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.cycleClassSurjectiveOnHodge\_hassettPlaneSpan} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.zeroCycleCounterexampleDatum\_codim} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.not\_cycleClassSurjectiveOnHodge\_zeroCycleCounterexampleDatum} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.not\_hodgeConjecture\_zeroCycleCounterexampleDatum} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.not\_forall\_general\_fourfold} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.geometricHodgeConjecture\_of\_cycleClassMapSurjectiveOnHodge} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.cycleClassMapSurjectiveOnHodge\_trivialGeometricData} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.geometricHodgeConjecture\_trivialGeometricData} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.not\_cycleClassMapSurjectiveOnHodge\_zeroCycleGeometricCounterexample} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.not\_geometricHodgeConjecture\_zeroCycleGeometricCounterexample} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.not\_forall\_geometricHodgeConjecture} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\lpath{Hodge.ConditionalRelease.rationalHodgeCodimTwo\_of\_ofAlgebraicSurjective} & \texttt{[Classical.choice]} \\
 \hline
 \end{longtable}}
 

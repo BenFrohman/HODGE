@@ -10,12 +10,19 @@
 
 ## Current official CI kernel certificate
 
-[certificates/kernel-certificate-run48226958697-ea66196d/](certificates/kernel-certificate-run48226958697-ea66196d/) holds the unmodified CI artifact from [run 48226958697](https://github.com/BenFrohman/HODGE/actions/runs/48226958697) on commit `ea66196d` (main), whose Lean sources match this branch. Quoted from its files:
-- `lean-toolchain: leanprover/lean4:v4.22.0`
+On main `9142f1a0682540a2a7420392dc4e359601cadb83` (merge of PR #68), the official CI runs passed:
+[Lean certificate run 53139560926](https://github.com/BenFrohman/HODGE/actions/runs/53139560926) and
+[Kernel certificate run 53139560913](https://github.com/BenFrohman/HODGE/actions/runs/53139560913). Quoted from their logs:
+- `leanprover/lean4:v4.22.0`
 - `Build completed successfully.`
+- `audited 782 declarations, 782 with standard axioms only` (`AxiomAudit.lean`)
 - `RESULT: 0 hits`
-- `AUDIT PASS: 1198 theorems in 74 modules depend only on propext, Classical.choice, Quot.sound (or on no axioms)`
-- `RESULT: 82 of 82 modules replayed through the kernel, 0 failures`
+- `AUDIT PASS: 1225 theorems in 76 modules depend only on propext, Classical.choice, Quot.sound (or on no axioms)`
+- `RESULT: 85 of 85 modules replayed through the kernel, 0 failures`
+
+`Hodge.Attempt.FermatRecipeScope` and `Hodge.JacobianGenerators` compile on this commit. `Hodge.JacobianGenerators` is a re-export of `Hodge.SpecialSexticJacobian`, and the Fermat recipe theorem is `not_globalFermatRecipeConstructor`.
+
+[certificates/kernel-certificate-run48226958697-ea66196d/](certificates/kernel-certificate-run48226958697-ea66196d/) holds the unmodified CI artifact from the earlier [run 48226958697](https://github.com/BenFrohman/HODGE/actions/runs/48226958697) on commit `ea66196d`, before PR #68 changed the Lean sources. It records `AUDIT PASS: 1198 theorems in 74 modules ...` and `RESULT: 82 of 82 modules replayed through the kernel, 0 failures`.
 
 The earlier certificate files in `certificates/` (run 43157359818, run 43929872589, run 43929872675, run 43932188379, run 43937940900) are kept unchanged as history.
 

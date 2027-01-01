@@ -17,7 +17,28 @@ the projection certificate, `METADATA.txt` (audited commit, run URL, Lean/Lake/M
 `SHA256SUMS`. For pull-request runs the audited commit is GitHub's PR merge commit; `METADATA.txt` also
 records the PR head commit. CI regenerates this artifact for every later commit; this file pins one.
 
-## Current certificate
+## Current certificate (main `9142f1a`, 1 January 2027)
+- Verified commit: `9142f1a0682540a2a7420392dc4e359601cadb83` (main, merge of PR #68).
+- Lean `v4.22.0`, Mathlib `v4.22.0` (`79e94a093aff4a60fb1b1f92d9681e407124c2ca`).
+- CI on that commit (both passed):
+  [Lean certificate run 53139560926](https://github.com/BenFrohman/HODGE/actions/runs/53139560926),
+  [Kernel certificate run 53139560913](https://github.com/BenFrohman/HODGE/actions/runs/53139560913).
+- `AxiomAudit.lean`: **782** `#print axioms` declarations; CI log line:
+  `audited 782 declarations, 782 with standard axioms only`. Breakdown of the 782 results:
+  171 no axioms, 80 `[propext]`, 41 `[propext, Quot.sound]`, 2 `[Classical.choice]`,
+  488 `[propext, Classical.choice, Quot.sound]`.
+- Kernel certificate: `RESULT: 0 hits`;
+  `AUDIT PASS: 1225 theorems in 76 modules depend only on propext, Classical.choice, Quot.sound (or on no axioms)`;
+  `RESULT: 85 of 85 modules replayed through the kernel, 0 failures`.
+- `check_no_sorry.py`: `OK: no sorry/admit/native_decide, no axiom declarations`.
+- `ResidueAxiomAudit.lean`: `PASS: 78 incremental theorem declarations; standard axioms only`.
+- The audit output of run 53139560926 is in the CI artifact `axiom-certificate-9142f1a0682540a2a7420392dc4e359601cadb83`,
+  file `axiom-audit.txt`, sha256 `321bca7443ad1d2f2549e3e3c70a95fc653da7d339b996d0c240bd94e4004ea6`.
+- `Hodge.Attempt.FermatRecipeScope` and `Hodge.JacobianGenerators` now compile (see below) and are imported by
+  `HodgeAttempt` and `Hodge` respectively, so they are part of the audited build.
+
+## Previous certificate (main `51b907c`, 16 November 2026)
+
 - Verified commit: `51b907c256153994b5b71fb4abc71d8711c442c0` (main, merge of PR #52, 2026-11-16 12:32 PM CT).
   This certificate was written on a branch based on that commit, so it cannot cite its own later merge commit.
 - Lean `v4.22.0` (`ba2cbbf09d4978f416e0ebd1fceeebc2c4138c05`), Mathlib `v4.22.0` (`79e94a093aff4a60fb1b1f92d9681e407124c2ca`).
@@ -69,16 +90,16 @@ Key audited results (each line is in `AxiomAudit.lean` and in the committed audi
   `Hodge.ChainSexticRho.ChainSexticCharacterBridge.rho_eq_786`.
 - `Hodge.GeometricCycleClass.cycleClassMap`, `algebraic_le_hodge`, `hodgeConjecture_iff_hasSection`.
 
-## Excluded (not in the default build targets, not audited)
-Re-checked with `lake env lean <file>` in CI ([run 43932188379](https://github.com/BenFrohman/HODGE/actions/runs/43932188379),
-artifact `excluded-status.txt`):
-- `Hodge.Attempt.FermatRecipeScope` — still does not compile: `failed to synthesize OfNat ℕ 2` (line 31; the file has no
-  imports) and `decide` gets stuck on `2 ≤ offLocusGadget.codim` (line 37). Its theorem
-  `Hodge.Attempt.recipe_is_not_global_constructor` also duplicates the certified declaration of that name in
-  `Hodge.Attempt.ParameterLocus`.
-- `Hodge.JacobianGenerators` — compiles on its own (unused-variable warnings only), but all 14 of its declarations
-  redeclare, in the same namespace `Hodge.SpecialSextic`, the declarations of `Hodge.SpecialSexticJacobian` (certified),
-  so it cannot be imported alongside it.
+## Files outside the default build targets
+Re-checked on main `9142f1a` by the Lean certificate run 53139560926 (artifact `excluded-status.txt`):
+- `Hodge.Attempt.FermatRecipeScope` — compiles. The `Mathlib.Data.Nat.Notation` import was added and the codimension
+  inequality is proved directly (`Nat.le_refl 2`). Its theorem is renamed `not_globalFermatRecipeConstructor`, so it no
+  longer duplicates `recipe_is_not_global_constructor` in `Hodge.Attempt.ParameterLocus`. It is imported by `HodgeAttempt`
+  and audited. (At `51b907c` it did not compile: `failed to synthesize OfNat ℕ 2`, and `decide` got stuck on
+  `2 ≤ offLocusGadget.codim`.)
+- `Hodge.JacobianGenerators` — compiles. It is now a re-export shim containing only `import Hodge.SpecialSexticJacobian`,
+  and it is imported by `Hodge`. (At `51b907c` all 14 of its declarations redeclared, in the namespace
+  `Hodge.SpecialSextic`, the declarations of `Hodge.SpecialSexticJacobian`, so it could not be imported alongside it.)
 - `drafts/OpenCase.lean` — the original `Hodge.OpenCase` skeleton, moved unchanged (`git mv`). It does not compile:
   its goal `∃ z, X.cl z = γ` is left unsolved (placeholder `?z_of`). That goal cannot be closed, because
   `ExtraRational22` is false for the abstract structure `Fourfold`: the rebuilt module `Hodge.OpenCase` (now in the
