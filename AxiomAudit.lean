@@ -16,6 +16,7 @@ import Hodge
 import Hodge.Attempt.ClayStatement
 import Hodge.Attempt.FermatIdentities
 import Hodge.Attempt.FermatPlanes
+import Hodge.Attempt.FermatRecipeScope
 import Hodge.Attempt.GenericObstructed
 import Hodge.Attempt.Grading
 import Hodge.Attempt.IntersectionInvariants
@@ -49,6 +50,7 @@ import Hodge.SexticModuli
 import Hodge.Skeleton
 import Hodge.SpecialSextic
 import Hodge.SpecialSexticJacobian
+import Hodge.JacobianGenerators
 import Hodge.SpecialSexticMembership
 import Hodge.Verify
 import HodgeAttempt
@@ -836,3 +838,5 @@ Machine-checked Lean 4 module.
 #print axioms OpenCase.idFourfold_extraAlgebraic
 #print axioms OpenCase.extraAlgebraic_nonvacuous
 #print axioms OpenCase.not_extraRational22
+
+#print axioms Hodge.Attempt.not_globalFermatRecipeConstructor
